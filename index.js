@@ -23,5 +23,16 @@ app.use((req, res, next) => {
     next()
 })
 
+const { productRouter } = require('./app/routers/product')
+const { productTypeRouter } = require('./app/routers/productType')
+const { orderRouter } = require('./app/routers/order')
+const { orderDetailRouter } = require('./app/routers/orderDetail')
+const { customerRouter } = require('./app/routers/customer')
+app.use('/products', productRouter)
+app.use('/productTypes', productTypeRouter)
+app.use('/orders', orderRouter)
+app.use('/orderDetails', orderDetailRouter)
+app.use('/customers', customerRouter)
+
 app.listen(port, () => console.log(`App listening at: http://localhost:${port}`))
 

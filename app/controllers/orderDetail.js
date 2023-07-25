@@ -1,36 +1,144 @@
 const orderDetailModel = require('../models/orderDetail')
 const status = require('../constants/constants')
+const orderModel = require('../models/order')
+const { default: mongoose } = require('mongoose')
+const notFoundOrderDetail = 'Not found any orderDetail'
 
 // Get All Product Type
-const getAllOrderDetails = (req, res) => {
+const getAllOrderDetails = async (req, res) => {
     // B1: thu thập dữ liệu
+    const orderId = req.query.orderId
     // B2: validate dữ liệu
+    if (orderId !== undefined && !mongoose.Types.ObjectId.isValid(orderId)) {
+        status.badRequestStatus('orderId is invalid')
+    }
     // B3: thực thi model
+    try {
+        if (orderId === undefined) {
+            const orderDetailList = await orderDetailModel.find()
+            if (orderDetailList && orderDetailList.length > 0) {
+                status.successStatus(res, orderDetailList, 'Get all orderDetails successfully')
+            } else {
+                status.notFoundStatus(res, notFoundOrderDetail)
+            }
+        } else {
+            const orderInfo = await orderModel.findById(orderId).populate('orderDetails')
+            status.successStatus(res, orderInfo.orderDetails, 'Get all orderDetails of order successfully')
+        }
+    }
+    catch (error) {
+        status.errorStatus(res, error)
+    }
+
 }
 
 // Get All Product Type
-const getOrderDetailById = (req, res) => {
+const getOrderDetailById = async (req, res) => {
     // B1: thu thập dữ liệu
+    let orderDetailId = req.params.orderDetailId
     // B2: validate dữ liệu
+    if (!mongoose.Types.ObjectId.isValid(orderDetailId)) {
+        status.badRequestStatus(res, 'orderDetailId is invalid')
+    }
     // B3: thực thi model
+    try {
+        const orderDetailInfo = await orderDetailModel.findById(orderDetailId)
+        if (orderDetailInfo) {
+            status.successStatus(res, orderDetailInfo, 'Get orderDetail by id successfully')
+        } else {
+            status.notFoundStatus(res, notFoundOrderDetail)
+        }
+    }
+    catch (error) {
+        status.errorStatus(res, error)
+    }
 }
 // Get All Product Type
-const createOrderDetail = (req, res) => {
+const createOrderDetail = async (req, res) => {
     // B1: thu thập dữ liệu
+    const {
+        orderId,
+        product,
+        quantity
+    } = req.body
     // B2: validate dữ liệu
     // B3: thực thi model
+    let vNewOrderDetail = {
+        _id: mongoose.Types.ObjectId(),
+        product,
+        quantity
+    }
+    try {
+        const createdOrderDetail = await orderDetailModel.create(vNewOrderDetail)
+        const updatedOrderDetail = await orderModel.findByIdAndUpdate(orderId, {
+            $push: { orderDetails: createdOrderDetail._id }
+        })
+        return res.status(201).json({
+            status: 'Create orderDetail successfully',
+            order: updatedOrderDetail,
+            data: createdOrderDetail
+        })
+    }
+    catch (error) {
+        status.errorStatus(res, error)
+    }
+}
+
+// Get All Product Type
+const updateOrderDetailById = async (req, res) => {
+    // B1: thu thập dữ liệu
+    let orderDetailId = req.params.orderDetailId
+    const {
+        product,
+        quantity
+    } = req.body
+    // B2: validate dữ liệu
+    if (!mongoose.Types.ObjectId.isValid(orderDetailId)) {
+        status.badRequestStatus(res, 'orderDetailId is invalid')
+    }
+    // B3: thực thi model
+    try {
+        let vUpdateOrderDetail = {
+            product,
+            quantity
+        }
+        const updatedOrderDetail = await orderDetailModel.findByIdAndUpdate(orderDetailId, vUpdateOrderDetail)
+        if (updatedOrderDetail) {
+            status.successStatus(res, vUpdateOrderDetail, 'Update orderDetail by id successfully')
+        } else {
+            status.notFoundStatus(res, notFoundOrderDetail)
+        }
+    }
+    catch (error) {
+        status.errorStatus(res, error)
+    }
 }
 // Get All Product Type
-const updateOrderDetailById = (req, res) => {
+const deleteOrderDetailById = async (req, res) => {
     // B1: thu thập dữ liệu
+    let orderDetailId = req.params.orderDetailId
+    let orderId = req.query.orderId
     // B2: validate dữ liệu
+    if (!mongoose.Types.ObjectId.isValid(orderDetailId)) {
+        status.badRequestStatus(res, 'orderDetailId is invalid')
+    }
     // B3: thực thi model
-}
-// Get All Product Type
-const deleteOrderDetailById = (req, res) => {
-    // B1: thu thập dữ liệu
-    // B2: validate dữ liệu
-    // B3: thực thi model
+    try {
+        const deletedOrderDetail = await orderDetailModel.findByIdAndDelete(orderDetailId)
+        if (orderId !== undefined) {
+            await orderModel.findByIdAndUpdate(orderId, {
+                $pull: { orderDetails: orderDetailId }
+            })
+        }
+        if (deletedOrderDetail) {
+            status.successStatus(res, deletedOrderDetail, 'Delete orderDetail by id successfully')
+        } else {
+            status.notFoundStatus(res, notFoundOrderDetail)
+        }
+    }
+    catch (error) {
+        status.errorStatus(res, error)
+    }
 }
 
 module.exports = {
