@@ -1,0 +1,27 @@
+const express = require('express')
+const app = express()
+const port = 8000
+
+app.use(express.json())
+
+// khai báo và connect mongoDB
+const mongoose = require('mongoose')
+mongoose.connect('mongodb://127.0.0.1:27017/CRUD_Shop24h')
+    .then(() => console.log('Successfully connected to MongoDB'))
+    .catch(err => console.log(err))
+// Khai báo các model
+const { productTypeModel } = require('./app/models/productType')
+const { productModel } = require('./app/models/product')
+const { customerModel } = require('./app/models/customer')
+const { orderModel } = require('./app/models/order')
+const { orderDetailModel } = require('./app/models/orderDetail')
+
+app.use((req, res, next) => {
+    var today = new Date();
+    console.log("Current time: ", today);
+    console.log("Method: ", req.method);
+    next()
+})
+
+app.listen(port, () => console.log(`App listening at: http://localhost:${port}`))
+
