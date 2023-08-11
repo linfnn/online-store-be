@@ -9,7 +9,7 @@ const getAllCustomers = (req, res) => {
     // B3: thực thi model
     customerModel.find()
         .then(data => {
-            if (datadata.length > 0) {
+            if (data && data.length > 0) {
                 status.successStatus(res, data, 'Get all customers successfully')
             } else {
                 status.notFoundStatus(res, notFoundCustomer)
@@ -60,7 +60,7 @@ const createCustomer = (req, res) => {
     }
     // B3: thực thi model
     let vNewCustomer = {
-        _id: mongoose.Types.ObjectId(),
+        _id: new mongoose.Types.ObjectId(),
         fullName,
         email,
         phone,

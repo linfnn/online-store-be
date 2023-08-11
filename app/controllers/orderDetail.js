@@ -64,7 +64,7 @@ const createOrderDetail = async (req, res) => {
     // B2: validate dữ liệu
     // B3: thực thi model
     let vNewOrderDetail = {
-        _id: mongoose.Types.ObjectId(),
+        _id: new mongoose.Types.ObjectId(),
         product,
         quantity
     }

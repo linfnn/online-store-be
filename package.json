@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "nodemon index.js",
+    "test": "mocha --timeout 10000"
   },
   "repository": {
     "type": "git",
@@ -17,8 +18,13 @@
   },
   "homepage": "https://gitlab.com/devcamp120-j2343/exercise/ngadn/2023-07-19-task511-shop24h-project/shop24h#readme",
   "dependencies": {
+    "chai": "^4.3.7",
+    "chai-http": "^4.4.0",
+    "cors": "^2.8.5",
     "express": "^4.18.2",
-    "mongoose": "^7.4.0"
+    "mocha": "^10.2.0",
+    "mongoose": "^7.4.0",
+    "supertest": "^6.3.3"
   },
   "devDependencies": {
     "nodemon": "^3.0.1"

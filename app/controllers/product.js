@@ -70,7 +70,7 @@ const createProduct = (req, res) => {
     }
     // B3: thực thi model
     let vNewProduct = {
-        _id: mongoose.Types.ObjectId(),
+        _id:new mongoose.Types.ObjectId(),
         name,
         description,
         type,

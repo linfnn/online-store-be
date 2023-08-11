@@ -29,7 +29,7 @@ const getProductTypeById = (req, res) => {
     // B3: thực thi model
     productTypeModel.findById(productTypeId)
         .then(data => {
-            if (data && data.length > 0) {
+            if (data) {
                 status.successStatus(res, data, 'Get product type by id successfully')
             } else {
                 status.notFoundStatus(res, notFoundProductType)
@@ -47,7 +47,7 @@ const createProductType = (req, res) => {
     }
     // B3: thực thi model
     let vNewProductType = {
-        _id: mongoose.Types.ObjectId(),
+        _id: new mongoose.Types.ObjectId(),
         name,
         description
     }

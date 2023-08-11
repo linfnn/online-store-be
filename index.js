@@ -1,8 +1,9 @@
 const express = require('express')
 const app = express()
 const port = 8000
-
+const cors = require('cors')
 app.use(express.json())
+app.use(cors())
 
 // khai báo và connect mongoDB
 const mongoose = require('mongoose')
@@ -36,3 +37,4 @@ app.use('/customers', customerRouter)
 
 app.listen(port, () => console.log(`App listening at: http://localhost:${port}`))
 
+module.exports = app
