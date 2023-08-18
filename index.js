@@ -7,7 +7,7 @@ app.use(cors())
 
 // khai báo và connect mongoDB
 const mongoose = require('mongoose')
-mongoose.connect('mongodb://127.0.0.1:27017/CRUD_Shop24h')
+mongoose.connect('mongodb+srv://diepnguyetnga0308:nguyetnga0308@cluster0.ujlpfvq.mongodb.net/CRUD_Shop24h')
     .then(() => console.log('Successfully connected to MongoDB'))
     .catch(err => console.log(err))
 // Khai báo các model
@@ -35,6 +35,6 @@ app.use('/orders', orderRouter)
 app.use('/orderDetails', orderDetailRouter)
 app.use('/customers', customerRouter)
 
-app.listen(port, () => console.log(`App listening at: http://localhost:${port}`))
+app.listen(port, () => console.log(`App listening at: ${port}`))
 
 module.exports = app
