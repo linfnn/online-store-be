@@ -10,13 +10,13 @@ const productSchema = new Schema({
     name: {
         type: String,
         unique: true,
-        require: true
+        required: true
     },
     description: String,
     type: {
         type: mongoose.Types.ObjectId,
         ref: 'productType',
-        require: true
+        required: true
     },
     imageUrl: {
         type: String,

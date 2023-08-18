@@ -10,7 +10,7 @@ const productTypeSchema = new Schema({
     name: {
         type: String,
         unique: true,
-        require: true
+        required: true
     },
     description: String
 })
