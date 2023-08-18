@@ -35,7 +35,7 @@ const getProductById = (req, res) => {
                 status.notFoundStatus(res, notFoundProduct)
             }
         })
-        .catch(err => status.errorStatus(err))
+        .catch(err => status.errorStatus(res, err))
 }
 // Get All Product Type
 const createProduct = (req, res) => {
@@ -70,7 +70,7 @@ const createProduct = (req, res) => {
     }
     // B3: thực thi model
     let vNewProduct = {
-        _id:new mongoose.Types.ObjectId(),
+        _id: new mongoose.Types.ObjectId(),
         name,
         description,
         type,
@@ -81,7 +81,7 @@ const createProduct = (req, res) => {
     }
     productModel.create(vNewProduct)
         .then(data => status.successCreateStatus(res, data, 'Create new product successfully'))
-        .catch(err => status.errorStatus(err))
+        .catch(err => status.errorStatus(res, err))
 }
 // Get All Product Type
 const updateProductById = (req, res) => {

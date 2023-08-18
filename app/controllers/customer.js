@@ -35,7 +35,7 @@ const getCustomerById = (req, res) => {
                 status.notFoundStatus(res, notFoundCustomer)
             }
         })
-        .catch(err => status.errorStatus(err))
+        .catch(err => status.errorStatus(res,err))
 }
 // Get All customer phone
 const createCustomer = (req, res) => {
@@ -70,7 +70,7 @@ const createCustomer = (req, res) => {
     }
     customerModel.create(vNewCustomer)
         .then(data => status.successCreateStatus(res, data, 'Create new customer successfully'))
-        .catch(err => status.errorStatus(err))
+        .catch(err => status.errorStatus(res,err))
 }
 // Get All customer phone
 const updateCustomerById = (req, res) => {

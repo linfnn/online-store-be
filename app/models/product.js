@@ -1,4 +1,4 @@
-//B1: Khai bao thu vien mongoose
+S//B1: Khai bao thu vien mongoose
 const mongoose = require('mongoose');
 
 //B2: Khai bao thu vien Schema cua mongoose
