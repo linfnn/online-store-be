@@ -65,7 +65,7 @@ const createProduct = (req, res) => {
     if (!promotionPrice) {
         status.badRequestStatus(res, 'PromotionPrice is required')
     }
-    if (!amount || amount < 0) {
+    if (!amount && amount < 0) {
         status.badRequestStatus(res, 'Amount is number bigger than 0')
     }
     // B3: thực thi model
