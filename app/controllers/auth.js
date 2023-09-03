@@ -1,0 +1,132 @@
+const customerModel = require("../models/customer");
+const roleModel = require('../models/role');
+const refreshTokenModel = require("../models/refreshToken");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+const status = require("../constants/constants");
+const createToken = require("../services/refreshToken.service");
+
+// API đăng ký
+const createCustomer = async (req, res) => {
+  //    Tìm role
+  try {
+    const userRole = await roleModel.findOne({ name: "user" });
+    // B2: validate dữ liệu
+    if (!req.body.fullName) {
+      status.badRequestStatus(res, "fullName is required");
+    }
+    if (!phone || !/(84|0[3|5|7|8|9])+([0-9]{8})\b/g.test(phone)) {
+      status.badRequestStatus(
+        res,
+        "phone is required & must be corrected format"
+      );
+    }
+    if (
+      !req.body.email ||
+      !/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(email)
+    ) {
+      status.badRequestStatus(
+        res,
+        "email is required & must be corrected format"
+      );
+    }
+    const createdUser = await customerModel.create({
+      fullName: req.body.fullName,
+      email: req.body.email,
+      phone: req.body.phone,
+      password: bcrypt.hashSync(req.body.password, 8),
+      roles: [userRole._id],
+      address: req.body.address,
+      city: req.body.city,
+      country: req.body.country,
+    });
+    status.successStatus(res, createdUser, "SignUp Successfully");
+  } catch (error) {
+    status.errorStatus(res, error);
+  }
+};
+
+// API đăng nhập
+const logIn = async (req, res) => {
+  try {
+    // Tìm trong userModel bằng email
+    const isExistUser = await customerModel.findOne({
+      email: req.body.email,
+    });
+    if (!isExistUser) {
+      status.notFoundStatus(res, "Email not found");
+    }
+
+    // Check password => true/false
+    const isCorrectPassword = bcrypt.compareSync(
+      req.body.password,
+      isExistUser.password
+    );
+    if (!isCorrectPassword) {
+      return res.status(401).json({
+        message: "Invalid password",
+      });
+    }
+    // tạo token
+    const secretKey = process.env.JWT_SECRET;
+    const token = jwt.sign({ id: isExistUser._id }, secretKey, {
+      algorithm: "HS256",
+      allowInsecureKeySizes: true,
+      expiresIn: 86400, // 1 ngày
+    });
+    // Tạo thêm refreshToken
+    const refreshToken = await createToken(isExistUser);
+
+    status.successStatus(
+      res,
+      {
+        accessToken: token,
+        refreshToken: refreshToken,
+        user: isExistUser,
+      },
+      "LogIn Successfully"
+    );
+  } catch (error) {
+    status.errorStatus(res, error);
+  }
+};
+
+const refreshToken = async (req, res) => {
+  const { refreshToken } = req.body;
+  if (refreshToken == null) {
+    status.tokenStatus(res, "Refreshtoken is required");
+  }
+  try {
+    const refreshTokenObj = await refreshTokenModel.findOne({
+      token: refreshToken,
+    });
+    if (!refreshTokenObj) {
+      status.tokenStatus(res, "Not found any refresh token");
+    }
+    if (refreshTokenObj.expiredDate.getTime() < new Date().getTime()) {
+      // Refresh token đã hết hạn
+      await refreshTokenModel.findByIdAndRemove(refreshTokenObj._id);
+
+      return res.status(403).json({
+        message: "Refresh token was expired!",
+      });
+    }
+    const secretKey = process.env.JWT_SECRET;
+    const newAccessToken = jwt.sign({ id: refreshTokenObj.user }, secretKey, {
+      algorithm: "HS256",
+      allowInsecureKeySizes: true,
+      expiresIn: Number(process.env.JWT_EXPIRATION), // 1 ngày
+    });
+    status.successStatus(res, {
+      accessToken: newAccessToken,
+      refreshToken: refreshTokenObj.token,
+    });
+  } catch (error) {
+    status.errorStatus(res, error);
+  }
+};
+module.exports = {
+  createCustomer,
+  logIn,
+  refreshToken,
+};
