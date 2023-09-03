@@ -6,8 +6,10 @@ const createToken = async (user) => {
         expiredAt.getSeconds() + Number(process.env.JWT_REFRESH_EXPIRATION)
     )
     let token = uuidv4()
+
     let refreshTokenObj = await refreshToken.create({
         token: token,
+
         user: user._id,
         expiredDate: expiredAt.getTime()
     })
