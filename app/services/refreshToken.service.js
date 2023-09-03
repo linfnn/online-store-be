@@ -8,7 +8,7 @@ const createToken = async (user) => {
     )
     let token = uuidv4()
     let refreshTokenObj = await db.refreshToken.create({
-        token: token,
+        token: token, 
         user: user._id,
         expiredDate: expiredAt.getTime()
     })
