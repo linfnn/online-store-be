@@ -1,21 +1,22 @@
 const customerModel = require("../models/customer");
-const roleModel = require('../models/role');
 const refreshTokenModel = require("../models/refreshToken");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const status = require("../constants/constants");
 const createToken = require("../services/refreshToken.service");
+const { default: mongoose } = require("mongoose");
+
+require('dotenv').config()
 
 // API đăng ký
 const createCustomer = async (req, res) => {
   //    Tìm role
   try {
-    const userRole = await roleModel.findOne({ name: "user" });
     // B2: validate dữ liệu
     if (!req.body.fullName) {
       status.badRequestStatus(res, "fullName is required");
     }
-    if (!phone || !/(84|0[3|5|7|8|9])+([0-9]{8})\b/g.test(phone)) {
+    if (!req.body.phone || !/(84|0[3|5|7|8|9])+([0-9]{8})\b/g.test(req.body.phone)) {
       status.badRequestStatus(
         res,
         "phone is required & must be corrected format"
@@ -23,7 +24,7 @@ const createCustomer = async (req, res) => {
     }
     if (
       !req.body.email ||
-      !/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(email)
+      !/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(req.body.email)
     ) {
       status.badRequestStatus(
         res,
@@ -31,11 +32,11 @@ const createCustomer = async (req, res) => {
       );
     }
     const createdUser = await customerModel.create({
+      _id: new mongoose.Types.ObjectId(),
       fullName: req.body.fullName,
       email: req.body.email,
       phone: req.body.phone,
       password: bcrypt.hashSync(req.body.password, 8),
-      roles: [userRole._id],
       address: req.body.address,
       city: req.body.city,
       country: req.body.country,
@@ -81,7 +82,7 @@ const logIn = async (req, res) => {
       res,
       {
         accessToken: token,
-        refreshToken: refreshToken,
+        refreshToken: refreshToken, 
         user: isExistUser,
       },
       "LogIn Successfully"
@@ -97,6 +98,7 @@ const refreshToken = async (req, res) => {
     status.tokenStatus(res, "Refreshtoken is required");
   }
   try {
+    console.log(Number(process.env.JWT_EXPIRATION));
     const refreshTokenObj = await refreshTokenModel.findOne({
       token: refreshToken,
     });
