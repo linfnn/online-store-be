@@ -13,6 +13,11 @@ const productSchema = new Schema({
         required: true
     },
     description: String,
+    subDescription: [
+        {
+            type: String
+        }
+    ],
     type: {
         type: mongoose.Types.ObjectId,
         ref: 'productType',
