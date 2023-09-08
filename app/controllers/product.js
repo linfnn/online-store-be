@@ -43,6 +43,7 @@ const createProduct = (req, res) => {
     const {
         name,
         description,
+        subDescription,
         type,
         imageUrl,
         buyPrice,
@@ -73,6 +74,7 @@ const createProduct = (req, res) => {
         _id: new mongoose.Types.ObjectId(),
         name,
         description,
+        subDescription,
         type,
         imageUrl,
         buyPrice,
@@ -90,6 +92,7 @@ const updateProductById = (req, res) => {
     const {
         name,
         description,
+        subDescription,
         type,
         imageUrl,
         buyPrice,
@@ -122,6 +125,7 @@ const updateProductById = (req, res) => {
     let vUpdateProduct = {
         name,
         description,
+        subDescription,
         type,
         imageUrl,
         buyPrice,
