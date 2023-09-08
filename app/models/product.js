@@ -1,3 +1,4 @@
+
 // B1: Khai bao thu vien mongoose
 const mongoose = require('mongoose');
 
@@ -42,3 +43,4 @@ const productSchema = new Schema({
 });
 //B4: export Schema ra model
 module.exports = mongoose.model("product", productSchema);
+
