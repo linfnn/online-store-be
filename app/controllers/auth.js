@@ -31,6 +31,9 @@ const createCustomer = async (req, res) => {
         "email is required & must be corrected format"
       );
     }
+    if (!req.body.password && req.body.password.length <= 8) {
+      status.badRequestStatus(res, 'Password is required & must be longer than 8 characters')
+    }
     const createdUser = await customerModel.create({
       _id: new mongoose.Types.ObjectId(),
       fullName: req.body.fullName,
@@ -52,10 +55,10 @@ const logIn = async (req, res) => {
   try {
     // Tìm trong userModel bằng email
     const isExistUser = await customerModel.findOne({
-      email: req.body.email,
+      fullName: req.body.fullName,
     });
     if (!isExistUser) {
-      status.notFoundStatus(res, "Email not found");
+      status.notFoundStatus(res, "fullName not found");
     }
 
     // Check password => true/false
@@ -82,7 +85,7 @@ const logIn = async (req, res) => {
       res,
       {
         accessToken: token,
-        refreshToken: refreshToken, 
+        refreshToken: refreshToken,
         user: isExistUser,
       },
       "LogIn Successfully"
