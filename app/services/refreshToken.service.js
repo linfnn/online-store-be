@@ -1,5 +1,6 @@
 const { v4: uuidv4 } = require('uuid')
 const refreshToken = require('../models/refreshToken')
+
 const createToken = async (user) => {
     let expiredAt = new Date()
     expiredAt.setSeconds(
@@ -9,7 +10,6 @@ const createToken = async (user) => {
 
     let refreshTokenObj = await refreshToken.create({
         token: token,
-
         user: user._id,
         expiredDate: expiredAt.getTime()
     })

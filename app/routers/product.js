@@ -10,10 +10,10 @@ productRouter.use((req, res, next) => {
     next();
 });
 
-productRouter.get('/', productController.getAllProducts)
-productRouter.get('/:productId', productController.getProductById)
-productRouter.post('/', productController.createProduct)
-productRouter.put('/:productId', productController.updateProductById)
-productRouter.delete('/:productId', productController.deleteProductById)
+productRouter.get('/products', productController.getAllProductsWithCondition)
+productRouter.get('/products/:productId', productController.getProductById)
+productRouter.post('/products', productController.createProduct)
+productRouter.put('/products/:productId', productController.updateProductById)
+productRouter.delete('/products/:productId', productController.deleteProductById)
 
 module.exports = { productRouter }
