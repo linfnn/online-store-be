@@ -86,62 +86,55 @@ const createProduct = (req, res) => {
         .catch(err => status.errorStatus(res, err))
 }
 // Update product
-const updateProductById = (req, res) => {
+const updateProductById = async (req, res) => {
     // B1: thu thập dữ liệu
-    let productId = req.params.productId
-    const {
-        name,
-        description,
-        subDescription,
-        type,
-        imageUrl,
-        buyPrice,
-        promotionPrice,
-        amount
-    } = req.body
-    // B2: validate dữ liệu
-    if (!mongoose.Types.ObjectId.isValid(productId)) {
-        status.badRequestStatus(res, 'Product Id is invalid')
+    try {
+        let productId = req.params.productId
+        const {
+            name,
+            description,
+            subDescription,
+            type,
+            imageUrl,
+            buyPrice,
+            promotionPrice,
+            amount,
+            isBestSeller
+        } = req.body
+        // B2: validate dữ liệu
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            status.badRequestStatus(res, 'Product Id is invalid')
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(type)) {
+            status.badRequestStatus(res, 'Type is id required')
+        }
+        if (!isBestSeller) {
+            status.badRequestStatus(res, 'isBestSeller is required')
+        }
+        // B3: thực thi model
+        let vUpdateProduct = {
+            name,
+            description,
+            subDescription,
+            type,
+            imageUrl,
+            buyPrice,
+            promotionPrice,
+            amount,
+            isBestSeller
+        }
+        // B3: thực thi model
+        const updatedProduct = await productModel.findByIdAndUpdate(productId, vUpdateProduct)
+        if (updatedProduct) {
+            status.successStatus(res, updatedProduct, 'Update product by id successfully')
+        } else {
+            status.notFoundStatus(res, notFoundProduct)
+        }
     }
-    if (!name) {
-        status.badRequestStatus(res, 'Name is required')
+    catch (err) {
+        status.errorStatus(res, err)
     }
-    if (!type && !mongoose.Types.ObjectId.isValid(type)) {
-        status.badRequestStatus(res, 'Type is required id')
-    }
-    if (!imageUrl) {
-        status.badRequestStatus(res, 'ImageURL is required')
-    }
-    if (!buyPrice) {
-        status.badRequestStatus(res, 'buyPrice is required')
-    }
-    if (!promotionPrice) {
-        status.badRequestStatus(res, 'PromotionPrice is required')
-    }
-    if (!amount || amount < 0) {
-        status.badRequestStatus(res, 'Amount is number bigger than 0')
-    }
-    // B3: thực thi model
-    let vUpdateProduct = {
-        name,
-        description,
-        subDescription,
-        type,
-        imageUrl,
-        buyPrice,
-        promotionPrice,
-        amount
-    }
-    // B3: thực thi model
-    productModel.findByIdAndUpdate(productId, vUpdateProduct)
-        .then(data => {
-            if (data) {
-                status.successStatus(res, data, 'Update product by id successfully')
-            } else {
-                status.notFoundStatus(res, notFoundProduct)
-            }
-        })
-        .catch(err => status.errorStatus(res, err))
 }
 // Delete product
 const deleteProductById = (req, res) => {

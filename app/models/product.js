@@ -14,11 +14,6 @@ const productSchema = new Schema({
         required: true
     },
     description: String,
-    subDescription: [
-        {
-            type: String
-        }
-    ],
     type: {
         type: mongoose.Types.ObjectId,
         ref: 'productType',
@@ -39,6 +34,10 @@ const productSchema = new Schema({
     amount: {
         type: Number,
         default: 0
+    },
+    isBestSeller: {
+        type: Boolean,
+        default: false
     }
 });
 //B4: export Schema ra model
