@@ -14,7 +14,7 @@ customerRouter.use((req, res, next) => {
 
 customerRouter.get('/', customerController.getAllCustomers)
 customerRouter.get('/:customerId', customerController.getCustomerById)
-customerRouter.post('/signUp', createCustomer)
+customerRouter.post('/signup', createCustomer)
 customerRouter.post("/login",logIn);
 customerRouter.put('/:customerId', customerController.updateCustomerById)
 customerRouter.delete('/:customerId', customerController.deleteCustomerById)
