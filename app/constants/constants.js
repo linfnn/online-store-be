@@ -1,6 +1,7 @@
 const successStatus = (res, data, status) => {
     return res.status(200).json({
         status: status,
+        count: data.length,
         data: data
     })
 }
