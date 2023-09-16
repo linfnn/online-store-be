@@ -58,18 +58,19 @@ const createOrderDetail = async (req, res) => {
     // B1: thu thập dữ liệu
     const {
         orderId,
-        product,
-        quantity
+        productArr
     } = req.body
     // B2: validate dữ liệu
     // B3: thực thi model
-    let vNewOrderDetail = {
-        _id: new mongoose.Types.ObjectId(),
-        product,
-        quantity
-    }
+    let vNewOrderDetail = productArr.map(product => {
+        return {
+            _id: new mongoose.Types.ObjectId(),
+            product: product.productId,
+            quantity: product.quantity
+        }
+    })
     try {
-        const createdOrderDetail = await orderDetailModel.create(vNewOrderDetail)
+        const createdOrderDetail = await orderDetailModel.insertMany(vNewOrderDetail)
         const updatedOrderDetail = await orderModel.findByIdAndUpdate(orderId, {
             $push: { orderDetails: createdOrderDetail._id }
         })
@@ -82,6 +83,10 @@ const createOrderDetail = async (req, res) => {
     catch (error) {
         status.errorStatus(res, error)
     }
+}
+
+const createOrderDetailForCustomer = async (req, res) => {
+
 }
 
 // Get All Product Type

@@ -15,7 +15,6 @@ const orderDetailSchema = new Schema({
         type: Number,
         default: 0
     }
-
 })
 //B4: export Schema ra model
 module.exports = mongoose.model('orderDetail', orderDetailSchema)
