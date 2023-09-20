@@ -72,7 +72,7 @@ const createOrderDetail = async (req, res) => {
     try {
         const createdOrderDetail = await orderDetailModel.insertMany(vNewOrderDetail)
         const updatedOrderDetail = await orderModel.findByIdAndUpdate(orderId, {
-            $push: { orderDetails: createdOrderDetail._id }
+            $push: { orderDetails: { $each: createdOrderDetail.map(detail => detail._id) } }
         })
         return res.status(201).json({
             status: 'Create orderDetail successfully',
