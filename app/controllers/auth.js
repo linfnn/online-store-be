@@ -1,4 +1,5 @@
 const customerModel = require("../models/customer");
+const roleModel = require('../models/role')
 const refreshTokenModel = require("../models/refreshToken");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
@@ -22,10 +23,7 @@ const createCustomer = async (req, res) => {
         "phone is required & must be corrected format"
       );
     }
-    if (
-      !req.body.email ||
-      !/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(req.body.email)
-    ) {
+    if (!req.body.email || !/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(req.body.email)) {
       status.badRequestStatus(
         res,
         "email is required & must be corrected format"
@@ -34,6 +32,11 @@ const createCustomer = async (req, res) => {
     if (!req.body.password && req.body.password.length <= 8) {
       status.badRequestStatus(res, 'Password is required & must be longer than 8 characters')
     }
+
+    const userRole = await roleModel.findOne({
+      name: "user"
+    })
+
     const createdUser = await customerModel.create({
       _id: new mongoose.Types.ObjectId(),
       fullName: req.body.fullName,
@@ -43,12 +46,56 @@ const createCustomer = async (req, res) => {
       address: req.body.address,
       city: req.body.city,
       country: req.body.country,
+      roles: [
+        userRole._id
+      ]
     });
     status.successStatus(res, createdUser, "SignUp Successfully");
   } catch (error) {
     status.errorStatus(res, error);
   }
 };
+
+const createAdmin = async (req, res) => {
+  try {
+    if (!req.body.fullName) {
+      status.badRequestStatus(res, "fullName is required");
+    }
+    if (!req.body.phone || !/(84|0[3|5|7|8|9])+([0-9]{8})\b/g.test(req.body.phone)) {
+      status.badRequestStatus(
+        res,
+        "phone is required & must be corrected format"
+      );
+    }
+    if (!req.body.email || !/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(req.body.email)) {
+      status.badRequestStatus(
+        res,
+        "email is required & must be corrected format"
+      );
+    }
+    if (!req.body.password && req.body.password.length <= 8) {
+      status.badRequestStatus(res, 'Password is required & must be longer than 8 characters')
+    }
+
+    const userRole = await roleModel.findOne({
+      name: "admin"
+    })
+    const createdAdmin = await customerModel.create({
+      _id: new mongoose.Types.ObjectId(),
+      fullName: req.body.fullName,
+      email: req.body.email,
+      phone: req.body.phone,
+      password: bcrypt.hashSync(req.body.password, 8),
+      roles: [
+        userRole._id
+      ]
+    });
+    status.successStatus(res, createdAdmin, "SignUp Successfully");
+
+  } catch (error) {
+    status.errorStatus(res, error);
+  }
+}
 
 // API đăng nhập
 const logIn = async (req, res) => {
@@ -132,6 +179,7 @@ const refreshToken = async (req, res) => {
 };
 module.exports = {
   createCustomer,
+  createAdmin,
   logIn,
   refreshToken,
 };

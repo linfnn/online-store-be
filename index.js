@@ -6,9 +6,13 @@ app.use(express.json())
 app.use(cors())
 
 // khai báo và connect mongoDB
+const { initial } = require('./data')
 const mongoose = require('mongoose')
 mongoose.connect('mongodb+srv://diepnguyetnga0308:nguyetnga0308@cluster0.ujlpfvq.mongodb.net/CRUD_Shop24h')
-    .then(() => console.log('Successfully connected to MongoDB'))
+    .then(() => {
+        console.log('Successfully connected to MongoDB')
+        initial()
+    })
     .catch(err => console.log(err))
 // Khai báo các model
 const { productTypeModel } = require('./app/models/productType')
