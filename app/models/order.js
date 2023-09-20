@@ -9,10 +9,11 @@ const Schema = mongoose.Schema;
 const orderSchema = new Schema({
     _id: mongoose.Types.ObjectId,
     orderDate: {
-        type: Date,
-        default: Date.now()
+        type: String
     },
-    shippedDate: Date,
+    shippedDate: {
+        type: String
+    },
     note: String,
     orderDetails: [
         {
