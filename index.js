@@ -37,7 +37,7 @@ app.use('/', productRouter)
 app.use('/productTypes', productTypeRouter)
 app.use('/orders', orderRouter)
 app.use('/orderDetails', orderDetailRouter)
-app.use('/customers', customerRouter)
+app.use('/', customerRouter)
 
 app.listen(port, () => console.log(`App listening at: ${port}`))
 
