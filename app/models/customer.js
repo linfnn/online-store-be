@@ -48,7 +48,7 @@ const customerSchema = new Schema({
   roles: [
     {
       type: mongoose.Types.ObjectId,
-      ref: "role",
+      ref: "roles",
     },
   ],
 });

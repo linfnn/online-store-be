@@ -9,4 +9,4 @@ const roleModel = new mongoose.Schema({
   }
 });
 
-module.exports = mongoose.model("role", roleModel);
+module.exports = mongoose.model("roles", roleModel);

@@ -3,21 +3,39 @@ const status = require("../constants/constants");
 const { default: mongoose } = require("mongoose");
 const notFoundCustomer = "Not found any customer";
 // Get All customer phone
-const getAllCustomers = (req, res) => {
+const getAllCustomers = async (req, res) => {
   // B1: thu thập dữ liệu
   // B2: validate dữ liệu
   // B3: thực thi model
-  customerModel
-    .find()
-    .then((data) => {
-      if (data && data.length > 0) {
-        status.successStatus(res, data, "Get all customers successfully");
-      } else {
-        status.notFoundStatus(res, notFoundCustomer);
-      }
-    })
-    .catch((err) => status.errorStatus(res, err));
-};
+  try {
+    const accountList = await customerModel.find().populate('roles')
+    // filterAccount(accountList, res, 'user')
+    status.successStatus(res, accountList, 'Get all accounts successfully')
+  } catch (error) {
+    status.errorStatus(error)
+  }
+}
+
+const getAllAdmins = async (req, res) => {
+  // B1: thu thập dữ liệu
+  // B2: validate dữ liệu
+  // B3: thực thi model
+  try {
+    const accountList = await customerModel.find().populate('roles')
+    filterAccount(accountList, res, 'admin')
+  } catch (error) {
+    status.errorStatus(error)
+  }
+}
+const filterAccount = (accountList, res, roleName) => {
+  const customerFound = accountList.filter(account => account.roles.length > 0 && account.roles.filter(role => role.name === roleName).length > 0)
+  // const roleUserList = customerFound.filter(account => account)
+  if (customerFound && customerFound.length > 0) {
+    return status.successStatus(res, customerFound, `Get all ${roleName}s successfully`);
+  } else {
+    return status.notFoundStatus(res, notFoundCustomer);
+  }
+}
 
 // Get All customer phone
 const getCustomerById = (req, res) => {
@@ -45,7 +63,7 @@ const getCustomerById = (req, res) => {
 const updateCustomerById = (req, res) => {
   // B1: thu thập dữ liệu
   let customerId = req.params.customerId;
-  const { fullName, email, phone, address, city, country } = req.body;
+  const { fullName, email, phone, address, city, country, roles } = req.body;
   // B2: validate dữ liệu
   if (!mongoose.Types.ObjectId.isValid(customerId)) {
     status.badRequestStatus(res, "customer Id is invalid");
@@ -73,6 +91,7 @@ const updateCustomerById = (req, res) => {
     address,
     city,
     country,
+    roles
   };
   // B3: thực thi model
   customerModel
@@ -112,4 +131,5 @@ module.exports = {
   getCustomerById,
   updateCustomerById,
   deleteCustomerById,
+  getAllAdmins
 };

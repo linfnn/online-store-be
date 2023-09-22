@@ -64,8 +64,28 @@ const checkUser = async (req, res, next) => {
     }
   }
 };
+const checkDuplicateUser = async (req, res, next) => {
+  try {
+    const isExistEmail = await customerModel.findOne({
+      email: req.body.email
+    })
+    if (isExistEmail) {
+      status.badRequestStatus(res, 'Email is already in use')
+    }
+    const isExistPhone = await customerModel.findOne({
+      phone: req.body.phone
+    })
+    if (isExistPhone) {
+      status.badRequestStatus(res, 'Phone is already in use')
+    }
+    next()
+  } catch (error) {
+    status.errorStatus(res, error);
+  }
+}
 
 module.exports = {
   verifyToken,
   checkUser,
+  checkDuplicateUser
 };
