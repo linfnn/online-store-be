@@ -133,7 +133,7 @@ const logIn = async (req, res) => {
       {
         accessToken: token,
         refreshToken: refreshToken,
-        user: isExistUser,
+        account: isExistUser,
       },
       "LogIn Successfully"
     );
