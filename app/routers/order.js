@@ -10,10 +10,11 @@ orderRouter.use((req, res, next) => {
     next();
 });
 
-orderRouter.get('/', orderController.getAllOrders)
-orderRouter.get('/:orderId', orderController.getOrderById)
-orderRouter.post('/', orderController.createOrder)
-orderRouter.put('/:orderId', orderController.updateOrderById)
-orderRouter.delete('/:orderId', orderController.deleteOrderById)
+orderRouter.get('/orders', orderController.getAllOrders)
+orderRouter.get('/orders/admin', orderController.getAllOrdersForAdmin)
+orderRouter.get('/orders/:orderId', orderController.getOrderById)
+orderRouter.post('/orders', orderController.createOrder)
+orderRouter.put('/orders/:orderId', orderController.updateOrderById)
+orderRouter.delete('/orders/:orderId', orderController.deleteOrderById)
 
 module.exports = { orderRouter }

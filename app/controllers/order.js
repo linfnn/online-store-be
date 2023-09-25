@@ -1,6 +1,7 @@
 const orderModel = require('../models/order')
 const status = require('../constants/constants')
 const customerModel = require('../models/customer')
+const orderDetailModel = require('../models/orderDetail')
 const { default: mongoose } = require('mongoose')
 const notFoundOrder = 'Not found any order'
 
@@ -149,10 +150,36 @@ const deleteOrderById = async (req, res) => {
     }
 }
 
+const getAllOrdersForAdmin = async (req, res) => {
+    try {
+        const customerList = await customerModel.find().populate('orders')
+        const filterUserHasOrder = customerList.filter(user => user.orders.length > 0)
+        const orderList = filterUserHasOrder.map(data => {
+            return data.orders.map(order => {
+                return {
+                    order,
+                    userInfo: {
+                        fullName: data.fullName,
+                        email: data.email,
+                        address: data.address,
+                        phone: data.phone,
+                        country: data.country,
+                        city: data.city
+                    }
+                }
+            })
+        })
+        status.successStatus(res, orderList.flat(), `Get all orders for admin successfully`)
+    } catch (error) {
+        status.errorStatus(res, error)
+    }
+}
+
 module.exports = {
     getAllOrders,
     getOrderById,
     createOrder,
     updateOrderById,
-    deleteOrderById
+    deleteOrderById,
+    getAllOrdersForAdmin
 }

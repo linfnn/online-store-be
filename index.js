@@ -35,7 +35,7 @@ const { orderDetailRouter } = require('./app/routers/orderDetail')
 const { customerRouter } = require('./app/routers/customer')
 app.use('/', productRouter)
 app.use('/productTypes', productTypeRouter)
-app.use('/orders', orderRouter)
+app.use('/', orderRouter)
 app.use('/orderDetails', orderDetailRouter)
 app.use('/', customerRouter)
 
