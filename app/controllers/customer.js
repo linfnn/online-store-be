@@ -9,7 +9,7 @@ const getAllCustomers = async (req, res) => {
   // B3: thực thi model
   try {
     const accountList = await customerModel.find().populate('roles')
-    // filterAccount(accountList, res, 'user')
+    filterAccount(accountList, res, 'user')
     status.successStatus(res, accountList, 'Get all accounts successfully')
   } catch (error) {
     status.errorStatus(error)
