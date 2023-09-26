@@ -10,9 +10,8 @@ const getAllCustomers = async (req, res) => {
   try {
     const accountList = await customerModel.find().populate('roles')
     filterAccount(accountList, res, 'user')
-    status.successStatus(res, accountList, 'Get all accounts successfully')
   } catch (error) {
-    status.errorStatus(error)
+    status.errorStatus(res, error)
   }
 }
 
@@ -24,7 +23,7 @@ const getAllAdmins = async (req, res) => {
     const accountList = await customerModel.find().populate('roles')
     filterAccount(accountList, res, 'admin')
   } catch (error) {
-    status.errorStatus(error)
+    status.errorStatus(res, error)
   }
 }
 const filterAccount = (accountList, res, roleName) => {
