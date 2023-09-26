@@ -174,7 +174,7 @@ const getAllOrdersForAdmin = async (req, res) => {
         status.errorStatus(res, error)
     }
 }
-
+  
 module.exports = {
     getAllOrders,
     getOrderById,
