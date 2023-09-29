@@ -85,10 +85,6 @@ const createOrderDetail = async (req, res) => {
     }
 }
 
-const createOrderDetailForCustomer = async (req, res) => {
-
-}
-
 // Get All Product Type
 const updateOrderDetailById = async (req, res) => {
     // B1: thu thập dữ liệu

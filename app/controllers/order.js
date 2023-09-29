@@ -1,7 +1,6 @@
 const orderModel = require('../models/order')
 const status = require('../constants/constants')
 const customerModel = require('../models/customer')
-const orderDetailModel = require('../models/orderDetail')
 const { default: mongoose } = require('mongoose')
 const notFoundOrder = 'Not found any order'
 
@@ -43,7 +42,7 @@ const getOrderById = async (req, res) => {
     }
     // B3: thực thi model
     try {
-        const orderInfo = await orderModel.findById(orderId)
+        const orderInfo = await orderModel.findById(orderId).populate('orderDetails')
         if (orderInfo) {
             status.successStatus(res, orderInfo, 'Get order by id successfully')
         } else {
@@ -154,6 +153,7 @@ const getAllOrdersForAdmin = async (req, res) => {
     try {
         const customerList = await customerModel.find().populate('orders')
         const filterUserHasOrder = customerList.filter(user => user.orders.length > 0)
+
         const orderList = filterUserHasOrder.map(data => {
             return data.orders.map(order => {
                 return {
@@ -168,13 +168,14 @@ const getAllOrdersForAdmin = async (req, res) => {
                     }
                 }
             })
-        })
-        status.successStatus(res, orderList.flat(), `Get all orders for admin successfully`)
+        }).flat()
+
+        status.successStatus(res, orderList, `Get all orders for admin successfully`)
     } catch (error) {
         status.errorStatus(res, error)
     }
 }
-  
+
 module.exports = {
     getAllOrders,
     getOrderById,
