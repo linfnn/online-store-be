@@ -70,13 +70,13 @@ const checkDuplicateUser = async (req, res, next) => {
       email: req.body.email
     })
     if (isExistEmail) {
-      status.badRequestStatus(res, 'Email is already in use')
+      status.badRequestStatus(res, 'Email đã được đăng ký')
     }
     const isExistPhone = await customerModel.findOne({
       phone: req.body.phone
     })
     if (isExistPhone) {
-      status.badRequestStatus(res, 'Phone is already in use')
+      status.badRequestStatus(res, 'Số điện thoại đã được đăng ký')
     }
     next()
   } catch (error) {
