@@ -3,7 +3,7 @@ const status = require('../constants/constants')
 const { default: mongoose } = require('mongoose')
 const notFoundProduct = 'Not found any product'
 
-// Get  Product By id
+// Lấy thông tin sản phẩm theo id
 const getProductById = async (req, res) => {
     // B1: thu thập dữ liệu
     let productId = req.params.productId
@@ -23,7 +23,7 @@ const getProductById = async (req, res) => {
     }
     catch (error) { status.errorStatus(res, error) }
 }
-//Create new Product
+//Tạo mới sản phẩm
 const createProduct = (req, res) => {
     // B1: thu thập dữ liệu
     const {
@@ -71,7 +71,7 @@ const createProduct = (req, res) => {
         .then(data => status.successCreateStatus(res, data, 'Create new product successfully'))
         .catch(err => status.errorStatus(res, err))
 }
-// Update product
+// Cập nhật thông tin sản phẩm theo id
 const updateProductById = async (req, res) => {
     // B1: thu thập dữ liệu
     try {
@@ -121,7 +121,7 @@ const updateProductById = async (req, res) => {
         status.errorStatus(res, err)
     }
 }
-// Delete product
+// Xóa thông tin sản phẩm theo id
 const deleteProductById = (req, res) => {
     // B1: thu thập dữ liệu
     let productId = req.params.productId
@@ -141,7 +141,7 @@ const deleteProductById = (req, res) => {
         .catch(err => status.errorStatus(res, err))
 }
 
-// Get product with product type
+// Lấy danh sách sản phẩm có điều kiện đi kèm
 const getAllProductsWithCondition = async (req, res) => {
     try {
         let { productType, _start, _limit, _priceMin, _priceMax } = req.query
@@ -188,6 +188,7 @@ const getAllProductsWithCondition = async (req, res) => {
     }
 }
 
+// Hàm hỗ trợ thu thập điều kiện lọc danh sách sản phẩm
 const getConditionProducts = (_start, _limit, _priceMin, _priceMax, productList) => {
     if (!_start) {
         _start = 0

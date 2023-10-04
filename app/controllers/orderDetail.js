@@ -4,7 +4,7 @@ const orderModel = require('../models/order')
 const { default: mongoose } = require('mongoose')
 const notFoundOrderDetail = 'Not found any orderDetail'
 
-// Get All Product Type
+// Lấy toàn bộ chi tiết đơn hàng
 const getAllOrderDetails = async (req, res) => {
     // B1: thu thập dữ liệu
     const orderId = req.query.orderId
@@ -38,7 +38,7 @@ const getAllOrderDetails = async (req, res) => {
 
 }
 
-// Get All Product Type
+// Lấy chi tiết đơn hàng theo id
 const getOrderDetailById = async (req, res) => {
     // B1: thu thập dữ liệu
     let orderDetailId = req.params.orderDetailId
@@ -60,7 +60,7 @@ const getOrderDetailById = async (req, res) => {
         status.errorStatus(res, error)
     }
 }
-// Get All Product Type
+// Tạo mới chi tiết đơn hàng
 const createOrderDetail = async (req, res) => {
     // B1: thu thập dữ liệu
     const {
@@ -92,7 +92,7 @@ const createOrderDetail = async (req, res) => {
     }
 }
 
-// Get All Product Type
+// Cập nhật chi tiết đơn hàng
 const updateOrderDetailById = async (req, res) => {
     // B1: thu thập dữ liệu
     let orderDetailId = req.params.orderDetailId
@@ -123,7 +123,7 @@ const updateOrderDetailById = async (req, res) => {
         status.errorStatus(res, error)
     }
 }
-// Get All Product Type
+// Xóa chi tiết đơn hàng theo id
 const deleteOrderDetailById = async (req, res) => {
     // B1: thu thập dữ liệu
     let orderDetailId = req.params.orderDetailId

@@ -5,7 +5,7 @@ const customerModel = require('../models/customer')
 const { default: mongoose } = require('mongoose')
 const notFoundOrder = 'Not found any order'
 
-// Get All Product Type
+// Lấy danh sách tất cả đơn hàng / đơn hàng của 1 khách hàng
 const getAllOrders = async (req, res) => {
     // B1: thu thập dữ liệu
     const customerId = req.query.customerId
@@ -39,7 +39,7 @@ const getAllOrders = async (req, res) => {
 
 }
 
-// Get All Product Type
+// Lấy thông tin đơn hàng theo id
 const getOrderById = async (req, res) => {
     // B1: thu thập dữ liệu
     let orderId = req.params.orderId
@@ -61,7 +61,7 @@ const getOrderById = async (req, res) => {
         statusAPI.errorStatus(res, error)
     }
 }
-// Get All Product Type
+// Tạo mới đơn hàng
 const createOrder = async (req, res) => {
     // B1: thu thập dữ liệu
     const {
@@ -96,7 +96,7 @@ const createOrder = async (req, res) => {
     }
 }
 
-// Get All Product Type
+// Cập nhật đơn hàng (cập nhật thông thường / xóa mềm / khôi phục đơn hàng)
 const updateOrderById = async (req, res) => {
     // B1: thu thập dữ liệu
     let orderId = req.params.orderId
@@ -142,7 +142,7 @@ const updateOrderById = async (req, res) => {
     }
 }
 
-// Xóa / Khôi phục đơn hàng
+// Hàm hỗ trợ Xóa / Khôi phục đơn hàng
 const softDeletingOrRestore = async (res, orderId, isDeleted, message) => {
     const orderFound = await orderModel.findById(orderId).populate('orderDetails')
     for (let i = 0; i < orderFound.orderDetails.length; i++) {
@@ -156,7 +156,7 @@ const softDeletingOrRestore = async (res, orderId, isDeleted, message) => {
     }
 
 }
-// Get All Product Type
+// Xóa đơn hàng theo id
 const deleteOrderById = async (req, res) => {
     // B1: thu thập dữ liệu
     let orderId = req.params.orderId
@@ -184,6 +184,7 @@ const deleteOrderById = async (req, res) => {
     }
 }
 
+// Lấy danh sách order có cả thông tin người đặt cho trang admin
 const getAllOrdersForAdmin = async (req, res) => {
     try {
         const customerList = await customerModel.find().populate('orders')

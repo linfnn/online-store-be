@@ -3,7 +3,7 @@ const productModel = require('../models/product')
 const status = require('../constants/constants')
 const { default: mongoose } = require('mongoose')
 const notFoundProductType = 'Not found any product type'
-// Get All Product Type
+//Lấy danh sách phân loại sản phẩm
 const getAllProductTypes = async (req, res) => {
     // B1: thu thập dữ liệu
     // B2: validate dữ liệu
@@ -20,7 +20,7 @@ const getAllProductTypes = async (req, res) => {
     catch (error) { status.errorStatus(res, error) }
 }
 
-// Get All Product Type
+// Lấy thông tin phân loại sản phẩm theo id
 const getProductTypeById = async (req, res) => {
     // B1: thu thập dữ liệu
     let productTypeId = req.params.productTypeId
@@ -42,7 +42,7 @@ const getProductTypeById = async (req, res) => {
     }
 
 }
-// Get All Product Type
+// Tạo mới phân loại sản phẩm
 const createProductType = (req, res) => {
     // B1: thu thập dữ liệu
     const { name, description } = req.body
@@ -60,7 +60,7 @@ const createProductType = (req, res) => {
         .then(data => status.successCreateStatus(res, data, 'Create new product type successfully'))
         .catch(error => status.errorStatus(res, error))
 }
-// Get All Product Type
+// Cập nhật thông tin phân loại sản phẩm (cập nhật thông thường / xóa mềm tùy điều kiện / khôi phục)
 const updateProductTypeById = async (req, res) => {
     // B1: thu thập dữ liệu
     const { name, description, isDeleted } = req.body
@@ -76,22 +76,30 @@ const updateProductTypeById = async (req, res) => {
                 status.badRequestStatus(res, 'Không thể xóa phân loại sản phẩm do còn tồn tại sản phẩm có chứa phân loại này!')
             } else {
                 // B3: thực thi model
-                const updatedProductType = await productTypeModel.findByIdAndUpdate(productTypeId, { isDeleted })
-                if (updatedProductType) {
-                    status.successStatus(res, updatedProductType, 'Soft deleting by id successfully')
-                } else {
-                    status.notFoundStatus(res, notFoundProductType)
-                }
+                return await softDeletingOrRestore(res, productTypeId, isDeleted, 'Soft deleting product type by id successfully')
             }
-        } else if (!isDeleted || isDeleted === false) {
-            const updatedProductType = await productTypeModel.findByIdAndUpdate(productTypeId, { name, description, isDeleted })
+        } else if (name && !isDeleted) {
+            const updatedProductType = await productTypeModel.findByIdAndUpdate(productTypeId, { name, description })
             if (updatedProductType) {
-                status.successStatus(res, updatedProductType, 'Soft deleting by id successfully')
+                status.successStatus(res, updatedProductType, 'Update product type by id successfully')
             } else {
                 status.notFoundStatus(res, notFoundProductType)
             }
         }
+        else if (!name && isDeleted === false) {
+            return await softDeletingOrRestore(res, productTypeId, isDeleted, 'Restore product type successfully')
+        }
     } catch (error) { status.errorStatus(res, error) }
+}
+
+// Hàm hỗ trợ xóa mềm hoặc khôi phục phân loại sản phẩm
+const softDeletingOrRestore = async (res, productTypeId, isDeleted, message) => {
+    const updatedProductType = await productTypeModel.findByIdAndUpdate(productTypeId, { isDeleted })
+    if (updatedProductType) {
+        status.successStatus(res, updatedProductType, message)
+    } else {
+        status.notFoundStatus(res, notFoundProductType)
+    }
 }
 // Xóa phân loại sản phẩm
 const deleteProductTypeById = (req, res) => {

@@ -4,7 +4,8 @@ const orderDetailModel = require('../models/orderDetail')
 const status = require("../constants/constants");
 const { default: mongoose } = require("mongoose");
 const notFoundCustomer = "Not found any customer";
-// Get All customer phone
+
+// Lấy danh sách user
 const getAllCustomers = async (req, res) => {
   // B1: thu thập dữ liệu
   // B2: validate dữ liệu
@@ -17,6 +18,7 @@ const getAllCustomers = async (req, res) => {
   }
 }
 
+// Lấy danh sách admin
 const getAllAdmins = async (req, res) => {
   // B1: thu thập dữ liệu
   // B2: validate dữ liệu
@@ -28,6 +30,7 @@ const getAllAdmins = async (req, res) => {
     status.errorStatus(res, error)
   }
 }
+// Hàm hỗ trợ lọc tài khoản ( user / admin )
 const filterAccount = (accountList, res, roleName) => {
   const customerFound = accountList.filter(account => account.roles.length > 0 && account.roles.filter(role => role.name === roleName).length > 0)
   const isExistCustomers = customerFound.filter(customer => customer.isDeleted === false)
@@ -39,7 +42,7 @@ const filterAccount = (accountList, res, roleName) => {
   }
 }
 
-// Get All customer phone
+// Lấy thông tin khách hàng theo id
 const getCustomerById = async (req, res) => {
   // B1: thu thập dữ liệu
   let customerId = req.params.customerId;
@@ -60,7 +63,7 @@ const getCustomerById = async (req, res) => {
 };
 
 
-// Get All customer phone
+// Cập nhật thông tin khách hàng (cập nhật thông thường / xóa mềm / khôi phục thông tin khách hàng)
 const updateCustomerById = async (req, res) => {
   // B1: thu thập dữ liệu
   let customerId = req.params.customerId;
@@ -115,7 +118,7 @@ const updateCustomerById = async (req, res) => {
   catch (err) { status.errorStatus(res, err) }
 };
 
-// Xóa mềm hoặc khôi phục tài khoản
+// Hàm hỗ trợ Xóa mềm hoặc khôi phục tài khoản
 const softDeletingOrRestore = async (res, customerId, isDeleted, message) => {
   const orderOfCustomerList = await customerModel.findById(customerId).populate('orders')
   // Xóa mềm / Khôi phục chi tiết đơn hàng => đơn hàng => tài khoản
