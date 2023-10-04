@@ -28,6 +28,10 @@ const orderSchema = new Schema({
     isDeleted: {
       type: Boolean,
       default: false
+    },
+    status:{
+        type:String,
+        default:'Đã đặt'
     }
 });
 //B4: export Schema ra model

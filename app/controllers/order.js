@@ -1,5 +1,6 @@
 const orderModel = require('../models/order')
-const status = require('../constants/constants')
+const orderDetailModel = require('../models/orderDetail')
+const statusAPI = require('../constants/constants')
 const customerModel = require('../models/customer')
 const { default: mongoose } = require('mongoose')
 const notFoundOrder = 'Not found any order'
@@ -10,7 +11,7 @@ const getAllOrders = async (req, res) => {
     const customerId = req.query.customerId
     // B2: validate dữ liệu
     if (customerId !== undefined && !mongoose.Types.ObjectId.isValid(customerId)) {
-        status.badRequestStatus('CustomerId is invalid')
+        statusAPI.badRequestStatus('CustomerId is invalid')
     }
     // B3: thực thi model
     try {
@@ -18,22 +19,22 @@ const getAllOrders = async (req, res) => {
             const orderList = await orderModel.find()
             const isExistOrders = orderList.filter(order => order.isDeleted === false)
             if (isExistOrders && isExistOrders.length > 0) {
-                status.successStatus(res, isExistOrders, 'Get all orders successfully')
+                statusAPI.successStatus(res, isExistOrders, 'Get all orders successfully')
             } else {
-                status.notFoundStatus(res, notFoundOrder)
+                statusAPI.notFoundStatus(res, notFoundOrder)
             }
         } else {
             const customerInfo = await customerModel.findById(customerId).populate('orders')
             const isExistOrders = customerInfo.orders.filter(customer => customer.isDeleted === false)
             if (isExistOrders && isExistOrders.length > 0) {
-                status.successStatus(res, isExistOrders, 'Get all orders of customer id successfully')
+                statusAPI.successStatus(res, isExistOrders, 'Get all orders of customer id successfully')
             } else {
-                status.notFoundStatus(res, notFoundOrder)
+                statusAPI.notFoundStatus(res, notFoundOrder)
             }
         }
     }
     catch (error) {
-        status.errorStatus(res, error)
+        statusAPI.errorStatus(res, error)
     }
 
 }
@@ -44,20 +45,20 @@ const getOrderById = async (req, res) => {
     let orderId = req.params.orderId
     // B2: validate dữ liệu
     if (!mongoose.Types.ObjectId.isValid(orderId)) {
-        status.badRequestStatus(res, 'OrderId is invalid')
+        statusAPI.badRequestStatus(res, 'OrderId is invalid')
     }
     // B3: thực thi model
     try {
         const orderInfo = [await orderModel.findById(orderId).populate('orderDetails')]
         const isExistOrder = orderInfo.filter(order => order.isDeleted === false)
         if (isExistOrder && isExistOrder.length > 0) {
-            status.successStatus(res, orderInfo, 'Get order by id successfully')
+            statusAPI.successStatus(res, orderInfo, 'Get order by id successfully')
         } else {
-            status.notFoundStatus(res, notFoundOrder)
+            statusAPI.notFoundStatus(res, notFoundOrder)
         }
     }
     catch (error) {
-        status.errorStatus(res, error)
+        statusAPI.errorStatus(res, error)
     }
 }
 // Get All Product Type
@@ -85,13 +86,13 @@ const createOrder = async (req, res) => {
             $push: { orders: createdOrder._id }
         })
         return res.status(201).json({
-            status: 'Create order successfully',
+            statusAPI: 'Create order successfully',
             customer: updatedCustomerOrder,
             data: createdOrder
         })
     }
     catch (error) {
-        status.errorStatus(res, error)
+        statusAPI.errorStatus(res, error)
     }
 }
 
@@ -100,35 +101,60 @@ const updateOrderById = async (req, res) => {
     // B1: thu thập dữ liệu
     let orderId = req.params.orderId
     const {
-        orderDate,
         shippedDate,
         note,
-        cost,
+        status,
         isDeleted
     } = req.body
-    // B2: validate dữ liệu
-    if (!mongoose.Types.ObjectId.isValid(orderId)) {
-        status.badRequestStatus(res, 'OrderId is invalid')
-    }
     // B3: thực thi model
     try {
-        let vUpdateOrder = {
-            orderDate,
-            shippedDate,
-            note,
-            cost,
-            isDeleted
+        // B2: validate dữ liệu
+        if (!mongoose.Types.ObjectId.isValid(orderId)) {
+            statusAPI.badRequestStatus(res, 'OrderId is invalid')
         }
-        const updatedOrder = await orderModel.findByIdAndUpdate(orderId, vUpdateOrder)
-        if (updatedOrder) {
-            status.successStatus(res, vUpdateOrder, 'Update order by id successfully')
-        } else {
-            status.notFoundStatus(res, notFoundOrder)
+        // Trường hợp xóa mềm đơn hàng => xóa chi tiết đơn hàng -> đơn hàng 
+        if (isDeleted === true) {
+            return await softDeletingOrRestore(res, orderId, isDeleted, 'Soft deleting order by id successfully')
         }
+        // Trường hợp cập nhật order bình thường
+        else if (status && !isDeleted) {
+            const vUpdateOrder = {
+                shippedDate,
+                note,
+                statusAPI,
+                isDeleted
+            }
+            const updatedOrder = await orderModel.findByIdAndUpdate(orderId, vUpdateOrder)
+            if (updatedOrder) {
+                statusAPI.successStatus(res, vUpdateOrder, 'Update order by id successfully')
+            } else {
+                statusAPI.notFoundStatus(res, notFoundOrder)
+            }
+        }
+        // Trường hợp khôi phục đơn hàng 
+        else if (!status && isDeleted === false) {
+            return await softDeletingOrRestore(res, orderId, isDeleted, 'Restore order by id successfully')
+        }
+
     }
     catch (error) {
-        status.errorStatus(res, error)
+        statusAPI.errorStatus(res, error)
     }
+}
+
+// Xóa / Khôi phục đơn hàng
+const softDeletingOrRestore = async (res, orderId, isDeleted, message) => {
+    const orderFound = await orderModel.findById(orderId).populate('orderDetails')
+    for (let i = 0; i < orderFound.orderDetails.length; i++) {
+        await orderDetailModel.findByIdAndUpdate(orderFound.orderDetails[i]._id, { isDeleted })
+    }
+    const updatedOrder = await orderModel.findByIdAndUpdate(orderId, { isDeleted }).populate('orderDetails')
+    if (updatedOrder) {
+        statusAPI.successStatus(res, updatedOrder, message)
+    } else {
+        statusAPI.notFoundStatus(res, notFoundOrder)
+    }
+
 }
 // Get All Product Type
 const deleteOrderById = async (req, res) => {
@@ -137,7 +163,7 @@ const deleteOrderById = async (req, res) => {
     let customerId = req.query.customerId
     // B2: validate dữ liệu
     if (!mongoose.Types.ObjectId.isValid(orderId)) {
-        status.badRequestStatus(res, 'OrderId is invalid')
+        statusAPI.badRequestStatus(res, 'OrderId is invalid')
     }
     // B3: thực thi model
     try {
@@ -148,13 +174,13 @@ const deleteOrderById = async (req, res) => {
             })
         }
         if (deletedOrder) {
-            status.successStatus(res, deletedOrder, 'Delete order by id successfully')
+            statusAPI.successStatus(res, deletedOrder, 'Delete order by id successfully')
         } else {
-            status.notFoundStatus(res, notFoundOrder)
+            statusAPI.notFoundStatus(res, notFoundOrder)
         }
     }
     catch (error) {
-        status.errorStatus(res, error)
+        statusAPI.errorStatus(res, error)
     }
 }
 
@@ -179,9 +205,9 @@ const getAllOrdersForAdmin = async (req, res) => {
             })
         }).flat()
 
-        status.successStatus(res, orderList, `Get all orders for admin successfully`)
+        statusAPI.successStatus(res, orderList, `Get all orders for admin successfully`)
     } catch (error) {
-        status.errorStatus(res, error)
+        statusAPI.errorStatus(res, error)
     }
 }
 
