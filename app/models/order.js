@@ -24,6 +24,10 @@ const orderSchema = new Schema({
     cost: {
         type: Number,
         default: 0
+    },
+    isDeleted: {
+      type: Boolean,
+      default: false
     }
 });
 //B4: export Schema ra model

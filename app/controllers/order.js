@@ -16,14 +16,20 @@ const getAllOrders = async (req, res) => {
     try {
         if (customerId === undefined) {
             const orderList = await orderModel.find()
-            if (orderList && orderList.length > 0) {
-                status.successStatus(res, orderList, 'Get all orders successfully')
+            const isExistOrders = orderList.filter(order => order.isDeleted === false)
+            if (isExistOrders && isExistOrders.length > 0) {
+                status.successStatus(res, isExistOrders, 'Get all orders successfully')
             } else {
                 status.notFoundStatus(res, notFoundOrder)
             }
         } else {
             const customerInfo = await customerModel.findById(customerId).populate('orders')
-            status.successStatus(res, customerInfo.orders, 'Get all orders of customer successfully')
+            const isExistOrders = customerInfo.orders.filter(customer => customer.isDeleted === false)
+            if (isExistOrders && isExistOrders.length > 0) {
+                status.successStatus(res, isExistOrders, 'Get all orders of customer id successfully')
+            } else {
+                status.notFoundStatus(res, notFoundOrder)
+            }
         }
     }
     catch (error) {
@@ -43,7 +49,8 @@ const getOrderById = async (req, res) => {
     // B3: thực thi model
     try {
         const orderInfo = await orderModel.findById(orderId).populate('orderDetails')
-        if (orderInfo) {
+        const isExistOrder = orderInfo.filter(order => order.isDeleted === false)
+        if (isExistOrder && isExistOrder.length > 0) {
             status.successStatus(res, orderInfo, 'Get order by id successfully')
         } else {
             status.notFoundStatus(res, notFoundOrder)

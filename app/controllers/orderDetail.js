@@ -16,14 +16,20 @@ const getAllOrderDetails = async (req, res) => {
     try {
         if (orderId === undefined) {
             const orderDetailList = await orderDetailModel.find()
-            if (orderDetailList && orderDetailList.length > 0) {
-                status.successStatus(res, orderDetailList, 'Get all orderDetails successfully')
+            const isExistOrders = orderDetailList.filter(detail => detail.isDeleted === false)
+            if (isExistOrders && isExistOrders.length > 0) {
+                status.successStatus(res, isExistOrders, 'Get all orderDetails successfully')
             } else {
                 status.notFoundStatus(res, notFoundOrderDetail)
             }
         } else {
             const orderInfo = await orderModel.findById(orderId).populate('orderDetails')
-            status.successStatus(res, orderInfo.orderDetails, 'Get all orderDetails of order successfully')
+            const isExistOrders = orderInfo.orderDetails.filter(detail => detail.isDeleted === false)
+            if (isExistOrders && isExistOrders.length > 0) {
+                status.successStatus(res, isExistOrders, 'Get all orderDetails of order successfully')
+            } else {
+                status.notFoundStatus(res, notFoundOrderDetail)
+            }
         }
     }
     catch (error) {
@@ -43,7 +49,8 @@ const getOrderDetailById = async (req, res) => {
     // B3: thực thi model
     try {
         const orderDetailInfo = await orderDetailModel.findById(orderDetailId)
-        if (orderDetailInfo) {
+        const isExistDetail = orderDetailInfo.filter(detail => detail.isDeleted === false)
+        if (isExistDetail && isExistDetail.length > 0) {
             status.successStatus(res, orderDetailInfo, 'Get orderDetail by id successfully')
         } else {
             status.notFoundStatus(res, notFoundOrderDetail)

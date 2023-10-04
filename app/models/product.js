@@ -38,6 +38,10 @@ const productSchema = new Schema({
     isBestSeller: {
         type: Boolean,
         default: false
+    },
+    isDeleted: {
+      type: Boolean,
+      default: false
     }
 });
 //B4: export Schema ra model

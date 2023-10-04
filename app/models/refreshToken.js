@@ -12,7 +12,7 @@ const refreshTokenModel = new mongoose.Schema({
   expiredDate: {
     type: Date,
     required: true,
-  },
+  }
 });
 
 module.exports = mongoose.model("refreshToken", refreshTokenModel);

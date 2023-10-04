@@ -28,33 +28,33 @@ const getAllAdmins = async (req, res) => {
 }
 const filterAccount = (accountList, res, roleName) => {
   const customerFound = accountList.filter(account => account.roles.length > 0 && account.roles.filter(role => role.name === roleName).length > 0)
+  const isExistCustomers = customerFound.filter(customer => customer.isDeleted === false)
   // const roleUserList = customerFound.filter(account => account)
-  if (customerFound && customerFound.length > 0) {
-    return status.successStatus(res, customerFound, `Get all ${roleName}s successfully`);
+  if (isExistCustomers && isExistCustomers.length > 0) {
+    return status.successStatus(res, isExistCustomers, `Get all ${roleName}s successfully`);
   } else {
     return status.notFoundStatus(res, notFoundCustomer);
   }
 }
 
 // Get All customer phone
-const getCustomerById = (req, res) => {
+const getCustomerById = async (req, res) => {
   // B1: thu thập dữ liệu
   let customerId = req.params.customerId;
   // B2: validate dữ liệu
-  if (!mongoose.Types.ObjectId.isValid(customerId)) {
-    status.badRequestStatus(res, "customer Id is invalid");
-  }
-  // B3: thực thi model
-  customerModel
-    .findById(customerId)
-    .then((data) => {
-      if (data) {
-        status.successStatus(res, data, "Get customer by id successfully");
-      } else {
-        status.notFoundStatus(res, notFoundCustomer);
-      }
-    })
-    .catch((err) => status.errorStatus(res, err));
+  try {
+    if (!mongoose.Types.ObjectId.isValid(customerId)) {
+      status.badRequestStatus(res, "customer Id is invalid");
+    }
+    // B3: thực thi model
+    const customerFound = await customerModel.findById(customerId)
+    const isExistCustomer = customerFound.filter(customer => customer.isDeleted === false)
+    if (isExistCustomer && isExistCustomer.length > 0) {
+      status.successStatus(res, isExistCustomer, "Get customer by id successfully");
+    } else {
+      status.notFoundStatus(res, notFoundCustomer);
+    }
+  } catch (err) { status.errorStatus(res, err) }
 };
 
 
@@ -62,7 +62,7 @@ const getCustomerById = (req, res) => {
 const updateCustomerById = (req, res) => {
   // B1: thu thập dữ liệu
   let customerId = req.params.customerId;
-  const { fullName, email, phone, address, city, country, roles } = req.body;
+  const { fullName, email, phone, address, city, country, roles, isDeleted } = req.body;
   // B2: validate dữ liệu
   if (!mongoose.Types.ObjectId.isValid(customerId)) {
     status.badRequestStatus(res, "customer Id is invalid");
@@ -90,7 +90,8 @@ const updateCustomerById = (req, res) => {
     address,
     city,
     country,
-    roles
+    roles,
+    isDeleted 
   };
   // B3: thực thi model
   customerModel
@@ -104,7 +105,7 @@ const updateCustomerById = (req, res) => {
     })
     .catch((err) => status.errorStatus(res, err));
 };
-// Get All customer phone
+// Xóa thông tin khách hàng theo id
 const deleteCustomerById = (req, res) => {
   // B1: thu thập dữ liệu
   let customerId = req.params.customerId;

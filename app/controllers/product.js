@@ -2,40 +2,26 @@ const productModel = require('../models/product')
 const status = require('../constants/constants')
 const { default: mongoose } = require('mongoose')
 const notFoundProduct = 'Not found any product'
-// Get All Product
-// const getAllProducts = (req, res) => {
-//     // B1: thu thập dữ liệu
-//     // B2: validate dữ liệu
-//     // B3: thực thi model
-//     productModel.find()
-//         .then(data => {
-//             if (data && data.length > 0) {
-//                 status.successStatus(res, data, 'Get all products successfully')
-//             } else {
-//                 status.notFoundStatus(res, notFoundProduct)
-//             }
-//         })
-//         .catch(err => status.errorStatus(res, err))
-// }
 
 // Get  Product By id
-const getProductById = (req, res) => {
+const getProductById = async (req, res) => {
     // B1: thu thập dữ liệu
     let productId = req.params.productId
     // B2: validate dữ liệu
-    if (!mongoose.Types.ObjectId.isValid(productId)) {
-        status.badRequestStatus(res, 'Product Id is invalid')
+    try {
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            status.badRequestStatus(res, 'Product Id is invalid')
+        }
+        // B3: thực thi model
+        const productFound = await productModel.findById(productId)
+        const isExistProduct = productFound.filter(product => product.isDeleted === false)
+        if (isExistProduct && isExistProduct.length > 0) {
+            status.successStatus(res, isExistProduct, 'Get product by id successfully')
+        } else {
+            status.notFoundStatus(res, notFoundProduct)
+        }
     }
-    // B3: thực thi model
-    productModel.findById(productId)
-        .then(data => {
-            if (data) {
-                status.successStatus(res, data, 'Get product by id successfully')
-            } else {
-                status.notFoundStatus(res, notFoundProduct)
-            }
-        })
-        .catch(err => status.errorStatus(res, err))
+    catch (error) { status.errorStatus(res, error) }
 }
 //Create new Product
 const createProduct = (req, res) => {
@@ -171,7 +157,8 @@ const getAllProductsWithCondition = async (req, res) => {
             const productList = productFound.filter(product => {
                 return (
                     condition._priceMin <= product.promotionPrice &&
-                    condition._priceMax >= product.promotionPrice
+                    condition._priceMax >= product.promotionPrice &&
+                    product.isDeleted === false
                 )
             })
             status.successStatus(res, productList, 'Get all products successfully')
@@ -186,7 +173,8 @@ const getAllProductsWithCondition = async (req, res) => {
             const productList = productFound.filter(product => {
                 return (
                     condition._priceMin <= product.promotionPrice &&
-                    condition._priceMax >= product.promotionPrice
+                    condition._priceMax >= product.promotionPrice &&
+                    product.isDeleted === false
                 )
             })
             if (productList && productList.length > 0) {

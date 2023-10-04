@@ -12,7 +12,11 @@ const productTypeSchema = new Schema({
         unique: true,
         required: true
     },
-    description: String
+    description: String,
+    isDeleted: {
+      type: Boolean,
+      default: false
+    }
 })
 //B4: export Schema ra model
 module.exports = mongoose.model('productType', productTypeSchema)

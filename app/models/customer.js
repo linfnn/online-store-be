@@ -51,6 +51,10 @@ const customerSchema = new Schema({
       ref: "roles",
     },
   ],
+  isDeleted: {
+    type: Boolean,
+    default: false
+  }
 });
 //B4: export Schema ra model
 module.exports = mongoose.model("customer", customerSchema);
