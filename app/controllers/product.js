@@ -13,7 +13,7 @@ const getProductById = async (req, res) => {
             status.badRequestStatus(res, 'Product Id is invalid')
         }
         // B3: thực thi model
-        const productFound = await productModel.findById(productId)
+        const productFound = [await productModel.findById(productId)]
         const isExistProduct = productFound.filter(product => product.isDeleted === false)
         if (isExistProduct && isExistProduct.length > 0) {
             status.successStatus(res, isExistProduct, 'Get product by id successfully')
@@ -85,18 +85,16 @@ const updateProductById = async (req, res) => {
             buyPrice,
             promotionPrice,
             amount,
-            isBestSeller
+            isBestSeller,
+            isDeleted
         } = req.body
         // B2: validate dữ liệu
         if (!mongoose.Types.ObjectId.isValid(productId)) {
             status.badRequestStatus(res, 'Product Id is invalid')
         }
 
-        if (!mongoose.Types.ObjectId.isValid(type)) {
+        if (type && !mongoose.Types.ObjectId.isValid(type)) {
             status.badRequestStatus(res, 'Type is id required')
-        }
-        if (!isBestSeller) {
-            status.badRequestStatus(res, 'isBestSeller is required')
         }
         // B3: thực thi model
         let vUpdateProduct = {
@@ -108,7 +106,8 @@ const updateProductById = async (req, res) => {
             buyPrice,
             promotionPrice,
             amount,
-            isBestSeller
+            isBestSeller,
+            isDeleted
         }
         // B3: thực thi model
         const updatedProduct = await productModel.findByIdAndUpdate(productId, vUpdateProduct)

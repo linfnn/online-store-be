@@ -1,4 +1,5 @@
 const productTypeModel = require('../models/productType')
+const productModel = require('../models/product')
 const status = require('../constants/constants')
 const { default: mongoose } = require('mongoose')
 const notFoundProductType = 'Not found any product type'
@@ -29,9 +30,9 @@ const getProductTypeById = async (req, res) => {
             status.badRequestStatus(res, 'product type id is invalid')
         }
         // B3: thực thi model
-        const productTypeFound = await productTypeModel.findById(productTypeId)
+        const productTypeFound = [await productTypeModel.findById(productTypeId)]
         const isExistProductType = productTypeFound.filter(type => type.isDeleted === false)
-        if (isExistProductType) {
+        if (isExistProductType && isExistProductType.length > 0) {
             status.successStatus(res, isExistProductType, 'Get product type by id successfully')
         } else {
             status.notFoundStatus(res, notFoundProductType)
@@ -60,28 +61,37 @@ const createProductType = (req, res) => {
         .catch(error => status.errorStatus(res, error))
 }
 // Get All Product Type
-const updateProductTypeById = (req, res) => {
+const updateProductTypeById = async (req, res) => {
     // B1: thu thập dữ liệu
-    const { name, description } = req.body
+    const { name, description, isDeleted } = req.body
     let productTypeId = req.params.productTypeId
     // B2: validate dữ liệu
-    if (!mongoose.Types.ObjectId.isValid(productTypeId)) {
-        status.badRequestStatus(res, 'product type id is invalid')
-    }
-    if (!name) {
-        status.badRequestStatus(res, 'Name is required')
-    }
-    let updateProductType = { name, description }
-    // B3: thực thi model
-    productTypeModel.findByIdAndUpdate(productTypeId, updateProductType)
-        .then(data => {
-            if (data) {
-                status.successStatus(res, data, 'Update product type by id successfully')
+    try {
+        if (!mongoose.Types.ObjectId.isValid(productTypeId)) {
+            status.badRequestStatus(res, 'product type id is invalid')
+        }
+        if (isDeleted === true) {
+            const isExistProductHasType = await productModel.find({ type: productTypeId })
+            if (isExistProductHasType && isExistProductHasType.length > 0) {
+                status.badRequestStatus(res, 'Không thể xóa phân loại sản phẩm do còn tồn tại sản phẩm có chứa phân loại này!')
+            } else {
+                // B3: thực thi model
+                const updatedProductType = await productTypeModel.findByIdAndUpdate(productTypeId, { isDeleted })
+                if (updatedProductType) {
+                    status.successStatus(res, updatedProductType, 'Soft deleting by id successfully')
+                } else {
+                    status.notFoundStatus(res, notFoundProductType)
+                }
+            }
+        } else if (!isDeleted || isDeleted === false) {
+            const updatedProductType = await productTypeModel.findByIdAndUpdate(productTypeId, { name, description, isDeleted })
+            if (updatedProductType) {
+                status.successStatus(res, updatedProductType, 'Soft deleting by id successfully')
             } else {
                 status.notFoundStatus(res, notFoundProductType)
             }
-        })
-        .catch(error => status.errorStatus(res, error))
+        }
+    } catch (error) { status.errorStatus(res, error) }
 }
 // Xóa phân loại sản phẩm
 const deleteProductTypeById = (req, res) => {

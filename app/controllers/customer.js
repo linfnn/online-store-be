@@ -1,4 +1,6 @@
 const customerModel = require("../models/customer");
+const orderModel = require('../models/order')
+const orderDetailModel = require('../models/orderDetail')
 const status = require("../constants/constants");
 const { default: mongoose } = require("mongoose");
 const notFoundCustomer = "Not found any customer";
@@ -47,7 +49,7 @@ const getCustomerById = async (req, res) => {
       status.badRequestStatus(res, "customer Id is invalid");
     }
     // B3: thực thi model
-    const customerFound = await customerModel.findById(customerId)
+    const customerFound = [await customerModel.findById(customerId).populate('orders')]
     const isExistCustomer = customerFound.filter(customer => customer.isDeleted === false)
     if (isExistCustomer && isExistCustomer.length > 0) {
       status.successStatus(res, isExistCustomer, "Get customer by id successfully");
@@ -59,52 +61,82 @@ const getCustomerById = async (req, res) => {
 
 
 // Get All customer phone
-const updateCustomerById = (req, res) => {
+const updateCustomerById = async (req, res) => {
   // B1: thu thập dữ liệu
   let customerId = req.params.customerId;
   const { fullName, email, phone, address, city, country, roles, isDeleted } = req.body;
   // B2: validate dữ liệu
-  if (!mongoose.Types.ObjectId.isValid(customerId)) {
-    status.badRequestStatus(res, "customer Id is invalid");
-  }
-  if (!fullName) {
-    status.badRequestStatus(res, "fullName is required");
-  }
-  if (!phone || !/(84|0[3|5|7|8|9])+([0-9]{8})\b/g.test(phone)) {
-    status.badRequestStatus(
-      res,
-      "phone is required & must be corrected format"
-    );
-  }
-  if (!email || !/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(email)) {
-    status.badRequestStatus(
-      res,
-      "email is required & must be corrected format"
-    );
-  }
-  // B3: thực thi model
-  let vUpdateCustomer = {
-    fullName,
-    email,
-    phone,
-    address,
-    city,
-    country,
-    roles,
-    isDeleted 
-  };
-  // B3: thực thi model
-  customerModel
-    .findByIdAndUpdate(customerId, vUpdateCustomer)
-    .then((data) => {
-      if (data) {
-        status.successStatus(res, data, "Update customer by id successfully");
+  try {
+    if (!mongoose.Types.ObjectId.isValid(customerId)) {
+      status.badRequestStatus(res, "customer Id is invalid");
+    }
+    // Trường hợp cần xóa mềm tài khoản
+    if (isDeleted === true) {
+      return await softDeletingOrRestore(res, customerId, isDeleted, 'Soft deleting customer by id successfully')
+    }
+    // Trường hợp cập nhật thông tin tài khoản thông thường
+    else if (phone && !isDeleted) {
+      if (phone && !/(84|0[3|5|7|8|9])+([0-9]{8})\b/g.test(phone)) {
+        status.badRequestStatus(
+          res,
+          "phone must be corrected format"
+        );
+      }
+      if (email && !/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(email)) {
+        status.badRequestStatus(
+          res,
+          "email must be corrected format"
+        );
+      }
+      // B3: thực thi model
+      let vUpdateCustomer = {
+        fullName,
+        email,
+        phone,
+        address,
+        city,
+        country,
+        roles,
+        isDeleted
+      };
+      // B3: thực thi model
+      const updatedCustomer = await customerModel.findByIdAndUpdate(customerId, vUpdateCustomer)
+      if (updatedCustomer) {
+        status.successStatus(res, updatedCustomer, "Update customer by id successfully");
       } else {
         status.notFoundStatus(res, notFoundCustomer);
       }
-    })
-    .catch((err) => status.errorStatus(res, err));
+    }
+    // Trường hợp khôi phục tài khoản
+    else if (!phone && isDeleted === false) {
+      return await softDeletingOrRestore(res, customerId, isDeleted, 'Restore customer by id successfully')
+    }
+  }
+  catch (err) { status.errorStatus(res, err) }
 };
+
+// Xóa mềm hoặc khôi phục tài khoản
+const softDeletingOrRestore = async (res, customerId, isDeleted, message) => {
+  const orderOfCustomerList = await customerModel.findById(customerId).populate('orders')
+  // Xóa mềm / Khôi phục chi tiết đơn hàng => đơn hàng => tài khoản
+  for (let i = 0; i < orderOfCustomerList.orders.length; i++) {
+    for (let j = 0; j < orderOfCustomerList.orders[i].orderDetails.length; j++) {
+      // Xóa / Khôi phục từng đơn hàng chi tiết
+      await orderDetailModel.findByIdAndUpdate(orderOfCustomerList.orders[i].orderDetails[j], { isDeleted })
+    }
+    // 650c3ce71f25eefbb1f57ccc
+    // Xóa / Khôi phục đơn hàng
+    await orderModel.findByIdAndUpdate(orderOfCustomerList.orders[i]._id, { isDeleted })
+  }
+  // Xóa / Khôi phục tài khoản
+  const updatedCustomer = await customerModel.findByIdAndUpdate(customerId, { isDeleted }).populate('orders')
+  if (updatedCustomer) {
+    status.successStatus(res, updatedCustomer, message)
+  } else {
+    status.notFoundStatus(res, notFoundCustomer)
+  }
+}
+
 // Xóa thông tin khách hàng theo id
 const deleteCustomerById = (req, res) => {
   // B1: thu thập dữ liệu

@@ -48,7 +48,7 @@ const getOrderDetailById = async (req, res) => {
     }
     // B3: thực thi model
     try {
-        const orderDetailInfo = await orderDetailModel.findById(orderDetailId)
+        const orderDetailInfo = [await orderDetailModel.findById(orderDetailId)]
         const isExistDetail = orderDetailInfo.filter(detail => detail.isDeleted === false)
         if (isExistDetail && isExistDetail.length > 0) {
             status.successStatus(res, orderDetailInfo, 'Get orderDetail by id successfully')
@@ -98,7 +98,8 @@ const updateOrderDetailById = async (req, res) => {
     let orderDetailId = req.params.orderDetailId
     const {
         product,
-        quantity
+        quantity,
+        isDeleted
     } = req.body
     // B2: validate dữ liệu
     if (!mongoose.Types.ObjectId.isValid(orderDetailId)) {
@@ -108,7 +109,8 @@ const updateOrderDetailById = async (req, res) => {
     try {
         let vUpdateOrderDetail = {
             product,
-            quantity
+            quantity,
+            isDeleted
         }
         const updatedOrderDetail = await orderDetailModel.findByIdAndUpdate(orderDetailId, vUpdateOrderDetail)
         if (updatedOrderDetail) {
