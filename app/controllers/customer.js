@@ -12,7 +12,16 @@ const getAllCustomers = async (req, res) => {
   // B3: thực thi model
   try {
     const accountList = await customerModel.find().populate('roles')
-    filterAccount(accountList, res, 'user')
+    filterAccount(accountList, res, 'user', false)
+  } catch (error) {
+    status.errorStatus(res, error)
+  }
+}
+// Lấy danh sách user đã xoá mềm
+const getAllCustomersDeleted = async (req, res) => {
+  try {
+    const accountList = await customerModel.find().populate('roles')
+    filterAccount(accountList, res, 'user', true)
   } catch (error) {
     status.errorStatus(res, error)
   }
@@ -25,15 +34,15 @@ const getAllAdmins = async (req, res) => {
   // B3: thực thi model
   try {
     const accountList = await customerModel.find().populate('roles')
-    filterAccount(accountList, res, 'admin')
+    filterAccount(accountList, res, 'admin', false)
   } catch (error) {
     status.errorStatus(res, error)
   }
 }
 // Hàm hỗ trợ lọc tài khoản ( user / admin )
-const filterAccount = (accountList, res, roleName) => {
+const filterAccount = (accountList, res, roleName, isDeleted) => {
   const customerFound = accountList.filter(account => account.roles.length > 0 && account.roles.filter(role => role.name === roleName).length > 0)
-  const isExistCustomers = customerFound.filter(customer => customer.isDeleted === false)
+  const isExistCustomers = customerFound.filter(customer => customer.isDeleted === isDeleted)
   // const roleUserList = customerFound.filter(account => account)
   if (isExistCustomers && isExistCustomers.length > 0) {
     return status.successStatus(res, isExistCustomers, `Get all ${roleName}s successfully`);
@@ -52,10 +61,9 @@ const getCustomerById = async (req, res) => {
       status.badRequestStatus(res, "customer Id is invalid");
     }
     // B3: thực thi model
-    const customerFound = [await customerModel.findById(customerId).populate('orders')]
-    const isExistCustomer = customerFound.filter(customer => customer.isDeleted === false)
-    if (isExistCustomer && isExistCustomer.length > 0) {
-      status.successStatus(res, isExistCustomer, "Get customer by id successfully");
+    const customerFound = await customerModel.findById(customerId).populate('orders')
+    if (customerFound) {
+      status.successStatus(res, customerFound, "Get customer by id successfully");
     } else {
       status.notFoundStatus(res, notFoundCustomer);
     }
@@ -140,25 +148,33 @@ const softDeletingOrRestore = async (res, customerId, isDeleted, message) => {
   }
 }
 
-// Xóa thông tin khách hàng theo id
-const deleteCustomerById = (req, res) => {
+// Xóa thông tin khách hàng theo id : xóa đơn hàng chi tiết -> xóa đơn hàng -> xóa khách hàng
+const deleteCustomerById = async (req, res) => {
   // B1: thu thập dữ liệu
-  let customerId = req.params.customerId;
-  // B2: validate dữ liệu
-  if (!mongoose.Types.ObjectId.isValid(customerId)) {
-    status.badRequestStatus(res, "customer Id is invalid");
-  }
-  // B3: thực thi model
-  customerModel
-    .findByIdAndDelete(customerId)
-    .then((data) => {
-      if (data) {
-        status.successStatus(res, data, "Delete customer successfully");
-      } else {
-        status.notFoundStatus(res, notFoundCustomer);
+  let customerId = req.params.customerId
+  try {
+    if (!mongoose.Types.ObjectId.isValid(customerId)) {
+      status.badRequestStatus(res, "customer Id is invalid");
+    }
+    // B3: thực thi model
+    const customerData = await customerModel.findById(customerId).populate('orders')
+    for (let i = 0; i < customerData.orders.length; i++) {
+      for (let j = 0; j < customerData.orders[i].orderDetails.length; j++) {
+        // Xóa từng đơn hàng chi tiết
+        await orderDetailModel.findByIdAndDelete(customerData.orders[i].orderDetails[j])
       }
-    })
-    .catch((err) => status.errorStatus(res, err));
+      // Xóa đơn hàng
+      await orderModel.findByIdAndDelete(customerData.orders[i]._id)
+    }
+    // Xóa tài khoản
+    const deletedCustomer = await customerModel.findByIdAndDelete(customerId)
+    if (deletedCustomer) {
+      status.successStatus(res, deletedCustomer, 'Delete customers successfully')
+    } else {
+      status.notFoundStatus(res, notFoundCustomer)
+    }
+  }
+  catch (err) { status.errorStatus(res, err) }
 };
 
 module.exports = {
@@ -166,5 +182,6 @@ module.exports = {
   getCustomerById,
   updateCustomerById,
   deleteCustomerById,
-  getAllAdmins
+  getAllAdmins,
+  getAllCustomersDeleted
 };

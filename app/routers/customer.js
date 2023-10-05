@@ -15,6 +15,7 @@ customerRouter.use((req, res, next) => {
 
 customerRouter.get('/customers', customerController.getAllCustomers)
 customerRouter.get('/admins', customerController.getAllAdmins)
+customerRouter.get('/customers/deleted', customerController.getAllCustomersDeleted)
 customerRouter.get('/customers/:customerId', customerController.getCustomerById)
 customerRouter.post('/customers/signup', checkDuplicateUser, createCustomer)
 customerRouter.post('/admins/signup', checkDuplicateUser, createAdmin)

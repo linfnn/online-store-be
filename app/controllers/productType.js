@@ -8,11 +8,20 @@ const getAllProductTypes = async (req, res) => {
     // B1: thu thập dữ liệu
     // B2: validate dữ liệu
     // B3: thực thi model
+    return await getAllFunc(res, false, 'Get all product types successfully')
+}
+
+const getAllProductTypesDeleted = async (req, res) => {
+    return await getAllFunc(res, true, 'Get all product types being deleted successfully')
+}
+
+//Hàm hỗ trợ lấy danh sách phân loại (tồn tại hoặc đã xóa mềm)
+const getAllFunc = async (res, isDeleted, message) => {
     try {
         const productTypeList = await productTypeModel.find()
-        const isExistProductType = productTypeList.filter(type => type.isDeleted === false)
+        const isExistProductType = productTypeList.filter(type => type.isDeleted === isDeleted)
         if (isExistProductType && isExistProductType.length > 0) {
-            status.successStatus(res, isExistProductType, 'Get all product types successfully')
+            status.successStatus(res, isExistProductType, message)
         } else {
             status.notFoundStatus(res, notFoundProductType)
         }
@@ -126,5 +135,6 @@ module.exports = {
     getProductTypeById,
     createProductType,
     updateProductTypeById,
-    deleteProductTypeById
+    deleteProductTypeById,
+    getAllProductTypesDeleted
 }
