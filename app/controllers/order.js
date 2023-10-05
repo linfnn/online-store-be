@@ -59,9 +59,8 @@ const getOrderById = async (req, res) => {
     }
     // B3: thực thi model
     try {
-        const orderInfo = [await orderModel.findById(orderId).populate('orderDetails')]
-        const isExistOrder = orderInfo.filter(order => order.isDeleted === false)
-        if (isExistOrder && isExistOrder.length > 0) {
+        const orderInfo = await orderModel.findById(orderId).populate('orderDetails')
+        if (orderInfo) {
             statusAPI.successStatus(res, orderInfo, 'Get order by id successfully')
         } else {
             statusAPI.notFoundStatus(res, notFoundOrder)
