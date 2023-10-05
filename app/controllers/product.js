@@ -13,10 +13,9 @@ const getProductById = async (req, res) => {
             status.badRequestStatus(res, 'Product Id is invalid')
         }
         // B3: thực thi model
-        const productFound = [await productModel.findById(productId)]
-        const isExistProduct = productFound.filter(product => product.isDeleted === false)
-        if (isExistProduct && isExistProduct.length > 0) {
-            status.successStatus(res, isExistProduct, 'Get product by id successfully')
+        const productFound = await productModel.findById(productId)
+        if (productFound) {
+            status.successStatus(res, productFound, 'Get product by id successfully')
         } else {
             status.notFoundStatus(res, notFoundProduct)
         }
@@ -71,7 +70,7 @@ const createProduct = (req, res) => {
         .then(data => status.successCreateStatus(res, data, 'Create new product successfully'))
         .catch(err => status.errorStatus(res, err))
 }
-// Cập nhật thông tin sản phẩm theo id
+// Cập nhật thông tin sản phẩm theo id (xóa mềm => bán hết và vẫn hiện thông tin )
 const updateProductById = async (req, res) => {
     // B1: thu thập dữ liệu
     try {
@@ -150,14 +149,14 @@ const getAllProductsWithCondition = async (req, res) => {
         if (!productType || productType === undefined) {
             const productFound = await productModel
                 .find()
+                .sort({ isDeleted: false })
                 .skip(condition._start)
                 .limit(condition._limit)
 
             const productList = productFound.filter(product => {
                 return (
                     condition._priceMin <= product.promotionPrice &&
-                    condition._priceMax >= product.promotionPrice &&
-                    product.isDeleted === false
+                    condition._priceMax >= product.promotionPrice
                 )
             })
             status.successStatus(res, productList, 'Get all products successfully')
@@ -166,14 +165,14 @@ const getAllProductsWithCondition = async (req, res) => {
         else {
             const productFound = await productModel
                 .find({ type: productType })
+                .sort({ isDeleted: false })
                 .skip(condition._start)
                 .limit(condition._limit)
 
             const productList = productFound.filter(product => {
                 return (
                     condition._priceMin <= product.promotionPrice &&
-                    condition._priceMax >= product.promotionPrice &&
-                    product.isDeleted === false
+                    condition._priceMax >= product.promotionPrice
                 )
             })
             if (productList && productList.length > 0) {
