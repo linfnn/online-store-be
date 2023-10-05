@@ -1,6 +1,7 @@
 const productModel = require('../models/product')
 const status = require('../constants/constants')
 const { default: mongoose } = require('mongoose')
+const orderDetailModel = require('../models/orderDetail')
 const notFoundProduct = 'Not found any product'
 
 // Lấy thông tin sản phẩm theo id
@@ -121,23 +122,23 @@ const updateProductById = async (req, res) => {
     }
 }
 // Xóa thông tin sản phẩm theo id
-const deleteProductById = (req, res) => {
+const deleteProductById = async (req, res) => {
     // B1: thu thập dữ liệu
     let productId = req.params.productId
-    // B2: validate dữ liệu
-    if (!mongoose.Types.ObjectId.isValid(productId)) {
-        status.badRequestStatus(res, 'Product Id is invalid')
+    try {
+        // B2: validate dữ liệu
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            status.badRequestStatus(res, 'Product Id is invalid')
+        }
+        // B3: thực thi model
+        const deletedProduct = await productModel.findByIdAndDelete(productId)
+        if (deletedProduct) {
+            status.successStatus(res, deletedProduct, 'Delete product successfully')
+        } else {
+            status.notFoundStatus(res, notFoundProduct)
+        }
     }
-    // B3: thực thi model
-    productModel.findByIdAndDelete(productId)
-        .then(data => {
-            if (data) {
-                status.successStatus(res, data, 'Delete product successfully')
-            } else {
-                status.notFoundStatus(res, notFoundProduct)
-            }
-        })
-        .catch(err => status.errorStatus(res, err))
+    catch (err) { status.errorStatus(res, err) }
 }
 
 // Lấy danh sách sản phẩm có điều kiện đi kèm
@@ -226,7 +227,6 @@ const getConditionProducts = (_start, _limit, _priceMin, _priceMax, productList)
 
 
 module.exports = {
-    // getAllProducts,
     getProductById,
     createProduct,
     updateProductById,

@@ -43,12 +43,12 @@ const getAllAdmins = async (req, res) => {
 const filterAccount = (accountList, res, roleName, isDeleted) => {
   const customerFound = accountList.filter(account => account.roles.length > 0 && account.roles.filter(role => role.name === roleName).length > 0)
   const isExistCustomers = customerFound.filter(customer => customer.isDeleted === isDeleted)
-  // const roleUserList = customerFound.filter(account => account)
-  if (isExistCustomers && isExistCustomers.length > 0) {
-    return status.successStatus(res, isExistCustomers, `Get all ${roleName}s successfully`);
-  } else {
-    return status.notFoundStatus(res, notFoundCustomer);
-  }
+    // const roleUserList = customerFound.filter(account => account)
+    if (isExistCustomers && isExistCustomers.length > 0) {
+      return status.successStatus(res, isExistCustomers, `Get all ${roleName}s successfully`);
+    } else {
+      return status.notFoundStatus(res, notFoundCustomer);
+    }
 }
 
 // Lấy thông tin khách hàng theo id

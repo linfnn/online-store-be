@@ -8,6 +8,16 @@ const notFoundOrder = 'Not found any order'
 // Lấy danh sách tất cả đơn hàng / đơn hàng của 1 khách hàng
 const getAllOrders = async (req, res) => {
     // B1: thu thập dữ liệu
+    return await getAllFunc(req, res, false, 'Get all orders successfully', 'Get all orders of customer id successfully')
+
+}
+
+const getAllOrdersDeleted = async (req, res) => {
+    return await getAllFunc(req, res, true, 'Get all deleted orders successfully', 'Get all deleted orders of customer id successfully')
+}
+
+// Hàm hỗ trợ lấy danh sách đơn hàng (tồn tại hoặc đã xóa)
+const getAllFunc = async (req, res, isDeleted, message1, message2) => {
     const customerId = req.query.customerId
     // B2: validate dữ liệu
     if (customerId !== undefined && !mongoose.Types.ObjectId.isValid(customerId)) {
@@ -16,18 +26,18 @@ const getAllOrders = async (req, res) => {
     // B3: thực thi model
     try {
         if (customerId === undefined) {
-            const orderList = await orderModel.find()
-            const isExistOrders = orderList.filter(order => order.isDeleted === false)
+            const orderList = await orderModel.find().populate('orderDetails')
+            const isExistOrders = orderList.filter(order => order.isDeleted === isDeleted)
             if (isExistOrders && isExistOrders.length > 0) {
-                statusAPI.successStatus(res, isExistOrders, 'Get all orders successfully')
+                statusAPI.successStatus(res, isExistOrders, message1)
             } else {
                 statusAPI.notFoundStatus(res, notFoundOrder)
             }
         } else {
             const customerInfo = await customerModel.findById(customerId).populate('orders')
-            const isExistOrders = customerInfo.orders.filter(customer => customer.isDeleted === false)
+            const isExistOrders = customerInfo.orders.filter(customer => customer.isDeleted === isDeleted)
             if (isExistOrders && isExistOrders.length > 0) {
-                statusAPI.successStatus(res, isExistOrders, 'Get all orders of customer id successfully')
+                statusAPI.successStatus(res, isExistOrders, message2)
             } else {
                 statusAPI.notFoundStatus(res, notFoundOrder)
             }
@@ -36,7 +46,6 @@ const getAllOrders = async (req, res) => {
     catch (error) {
         statusAPI.errorStatus(res, error)
     }
-
 }
 
 // Lấy thông tin đơn hàng theo id
@@ -167,6 +176,10 @@ const deleteOrderById = async (req, res) => {
     }
     // B3: thực thi model
     try {
+        const orderFound = await orderModel.findById(orderId).populate('orderDetails')
+        for (let i = 0; i < orderFound.orderDetails.length; i++) {
+            await orderDetailModel.findByIdAndDelete(orderFound.orderDetails[i]._id)
+        }
         const deletedOrder = await orderModel.findByIdAndDelete(orderId)
         if (customerId !== undefined) {
             await customerModel.findByIdAndUpdate(customerId, {
@@ -189,7 +202,6 @@ const getAllOrdersForAdmin = async (req, res) => {
     try {
         const customerList = await customerModel.find().populate('orders')
         const filterUserHasOrder = customerList.filter(user => user.orders.length > 0)
-
         const orderList = filterUserHasOrder.map(data => {
             return data.orders.map(order => {
                 return {
@@ -205,7 +217,6 @@ const getAllOrdersForAdmin = async (req, res) => {
                 }
             })
         }).flat()
-
         statusAPI.successStatus(res, orderList, `Get all orders for admin successfully`)
     } catch (error) {
         statusAPI.errorStatus(res, error)
@@ -218,5 +229,6 @@ module.exports = {
     createOrder,
     updateOrderById,
     deleteOrderById,
-    getAllOrdersForAdmin
+    getAllOrdersForAdmin,
+    getAllOrdersDeleted
 }
