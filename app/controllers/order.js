@@ -12,6 +12,7 @@ const getAllOrders = async (req, res) => {
 
 }
 
+// Lấy danh sách tất cả đơn hàng đã xóa mềm
 const getAllOrdersDeleted = async (req, res) => {
     return await getAllFunc(req, res, true, 'Get all deleted orders successfully', 'Get all deleted orders of customer id successfully')
 }
