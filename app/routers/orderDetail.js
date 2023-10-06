@@ -1,6 +1,7 @@
 const express = require("express");
 
 const orderDetailController = require("../controllers/orderDetail");
+const { verifyToken } = require("../middleware/auth.middleware");
 
 const orderDetailRouter = express.Router();
 
@@ -12,7 +13,7 @@ orderDetailRouter.use((req, res, next) => {
 
 orderDetailRouter.get('/', orderDetailController.getAllOrderDetails)
 orderDetailRouter.get('/:orderDetailId', orderDetailController.getOrderDetailById)
-orderDetailRouter.post('/', orderDetailController.createOrderDetail)
+orderDetailRouter.post('/', verifyToken, orderDetailController.createOrderDetail)
 orderDetailRouter.put('/:orderDetailId', orderDetailController.updateOrderDetailById)
 orderDetailRouter.delete('/:orderDetailId', orderDetailController.deleteOrderDetailById)
 

@@ -18,8 +18,8 @@ customerRouter.get('/admins', [verifyToken, checkUser], customerController.getAl
 customerRouter.get('/customers/deleted', [verifyToken, checkUser], customerController.getAllCustomersDeleted)
 
 // Lấy thông tin 1 customer bằng id/ bodyJson(email)
-customerRouter.get('/customers/info', customerController.getCustomerByEmailOrPhone)
-customerRouter.get('/customers/:customerId', customerController.getCustomerById)
+customerRouter.get('/customers/info', verifyToken, customerController.getCustomerByEmailOrPhone)
+customerRouter.get('/customers/:customerId', verifyToken, customerController.getCustomerById)
 
 // Đăng nhập, đăng ký, tạo tài khoản user/admin
 customerRouter.post('/customers/signup', checkDuplicateUser, createCustomer)
@@ -28,7 +28,7 @@ customerRouter.post("/customers/login", logIn);
 customerRouter.post("/admins/login", adminLogIn);
 
 // Sửa, xóa thông tin customer/admin
-customerRouter.put('/customers/:customerId', customerController.updateCustomerById)
+customerRouter.put('/customers/:customerId', verifyToken, customerController.updateCustomerById)
 customerRouter.delete('/customers/:customerId', [verifyToken, checkUser], customerController.deleteCustomerById)
 
 module.exports = { customerRouter }

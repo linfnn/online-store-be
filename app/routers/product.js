@@ -14,7 +14,8 @@ productRouter.use((req, res, next) => {
 productRouter.get('/products', productController.getAllProductsWithCondition)
 productRouter.get('/products/:productId', productController.getProductById)
 productRouter.post('/products', [verifyToken, checkUser], productController.createProduct)
-productRouter.put('/products/:productId', [verifyToken, checkUser], productController.updateProductById)
+// Người dùng được sửa quantity (khi mua hàng trừ tồn kho) nên không check quyền ở đây
+productRouter.put('/products/:productId', verifyToken, productController.updateProductById)
 productRouter.delete('/products/:productId', [verifyToken, checkUser], productController.deleteProductById)
 
 module.exports = { productRouter }

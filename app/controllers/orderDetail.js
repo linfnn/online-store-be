@@ -1,6 +1,7 @@
 const orderDetailModel = require('../models/orderDetail')
 const status = require('../constants/constants')
 const orderModel = require('../models/order')
+const productModel = require('../models/product')
 const { default: mongoose } = require('mongoose')
 const notFoundOrderDetail = 'Not found any orderDetail'
 
@@ -78,6 +79,16 @@ const createOrderDetail = async (req, res) => {
         const updatedOrderDetail = await orderModel.findByIdAndUpdate(orderId, {
             $push: { orderDetails: { $each: createdOrderDetail.map(detail => detail._id) } }
         })
+        for (let i = 0; i < vNewOrderDetail.length; i++) {
+            let productId = vNewOrderDetail[i].product
+            let productFound = await productModel.findById(productId)
+            let amountProduct = productFound.amount
+            if (amountProduct < quantity) {
+                return status.badRequestStatus(res, `Sản phẩm ${productFound.name} không đủ số lượng để đặt hàng.`)
+            } else {
+                 await productModel.findByIdAndUpdate(productId, { amount: amountProduct - quantity })
+            }
+        }
         return res.status(201).json({
             status: 'Create orderDetail successfully',
             order: updatedOrderDetail,
