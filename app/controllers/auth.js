@@ -142,6 +142,57 @@ const logIn = async (req, res) => {
   }
 };
 
+// Api đăng nhập dành cho admin
+const adminLogIn = async (req, res) => {
+  try {
+    // Tìm trong userModel bằng email
+    const isExistUser = await customerModel.findOne({
+      email: req.body.email,
+    }).populate('roles')
+    if (!isExistUser) {
+      status.notFoundStatus(res, "Email chưa được đăng ký");
+    }
+    // Check password => true/false
+    const isCorrectPassword = bcrypt.compareSync(
+      req.body.password,
+      isExistUser.password
+    );
+    if (!isCorrectPassword) {
+      return res.status(401).json({
+        message: "Mật khẩu không đúng",
+      });
+    }
+    if (isExistUser.roles.filter(role => role.name === 'admin').length === 0) {
+      return res.status(401).json({
+        message: "Bạn không có quyền truy cập hệ thống dành cho admin",
+      });
+    }
+
+    // tạo token
+    const secretKey = process.env.JWT_SECRET;
+    const token = jwt.sign({ id: isExistUser._id }, secretKey, {
+      algorithm: "HS256",
+      allowInsecureKeySizes: true,
+      expiresIn: 86400, // 1 ngày
+    });
+    // Tạo thêm refreshToken
+    const refreshToken = await createToken(isExistUser);
+
+    status.successStatus(
+      res,
+      {
+        accessToken: token,
+        refreshToken: refreshToken,
+        account: isExistUser,
+      },
+      "LogIn Successfully"
+    );
+  } catch (error) {
+    status.errorStatus(res, error);
+  }
+}
+
+// API tạo 1 refreshToken
 const refreshToken = async (req, res) => {
   const { refreshToken } = req.body;
   if (refreshToken == null) {
@@ -181,5 +232,6 @@ module.exports = {
   createCustomer,
   createAdmin,
   logIn,
+  adminLogIn,
   refreshToken,
 };

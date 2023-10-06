@@ -1,10 +1,9 @@
 const express = require("express");
 
 const customerController = require("../controllers/customer");
-const { createCustomer, logIn, createAdmin } = require("../controllers/auth");
-const { verifyToken, checkDuplicateUser } = require("../middleware/auth.middleware");
-const roleModel = require('../models/role')
-const status = require('../constants/constants')
+const { createCustomer, logIn, createAdmin, adminLogIn } = require("../controllers/auth");
+const { verifyToken, checkDuplicateUser, checkUser } = require("../middleware/auth.middleware");
+
 const customerRouter = express.Router();
 
 
@@ -26,10 +25,10 @@ customerRouter.get('/customers/:customerId', customerController.getCustomerById)
 customerRouter.post('/customers/signup', checkDuplicateUser, createCustomer)
 customerRouter.post('/admins/signup', checkDuplicateUser, createAdmin)
 customerRouter.post("/customers/login", logIn);
-customerRouter.post("/admins/login", logIn);
+customerRouter.post("/admins/login", adminLogIn);
 
 // Sửa, xóa thông tin customer/admin
 customerRouter.put('/customers/:customerId', customerController.updateCustomerById)
-customerRouter.delete('/customers/:customerId', customerController.deleteCustomerById)
+customerRouter.delete('/customers/:customerId',  [verifyToken, checkUser], customerController.deleteCustomerById)
 
 module.exports = { customerRouter }
