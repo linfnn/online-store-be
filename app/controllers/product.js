@@ -142,7 +142,7 @@ const deleteProductById = async (req, res) => {
 }
 
 // Lấy danh sách sản phẩm có điều kiện đi kèm
-const getAllProductsWithCondition = async (req, res) => {
+const getAllProductsWithCondition = async (req, res) => { 
     try {
         let { productType, _start, _limit, _priceMin, _priceMax } = req.query
         const condition = getConditionProducts(_start, _limit, _priceMin, _priceMax, await productModel.find())

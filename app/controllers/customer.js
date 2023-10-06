@@ -3,6 +3,7 @@ const orderModel = require('../models/order')
 const orderDetailModel = require('../models/orderDetail')
 const status = require("../constants/constants");
 const { default: mongoose } = require("mongoose");
+const bcrypt = require("bcrypt");
 const notFoundCustomer = "Not found any customer";
 
 // Lấy danh sách user
@@ -43,12 +44,12 @@ const getAllAdmins = async (req, res) => {
 const filterAccount = (accountList, res, roleName, isDeleted) => {
   const customerFound = accountList.filter(account => account.roles.length > 0 && account.roles.filter(role => role.name === roleName).length > 0)
   const isExistCustomers = customerFound.filter(customer => customer.isDeleted === isDeleted)
-    // const roleUserList = customerFound.filter(account => account)
-    if (isExistCustomers && isExistCustomers.length > 0) {
-      return status.successStatus(res, isExistCustomers, `Get all ${roleName}s successfully`);
-    } else {
-      return status.notFoundStatus(res, notFoundCustomer);
-    }
+  // const roleUserList = customerFound.filter(account => account)
+  if (isExistCustomers && isExistCustomers.length > 0) {
+    return status.successStatus(res, isExistCustomers, `Get all ${roleName}s successfully`);
+  } else {
+    return status.notFoundStatus(res, notFoundCustomer);
+  }
 }
 
 // Lấy thông tin khách hàng theo id
@@ -177,11 +178,53 @@ const deleteCustomerById = async (req, res) => {
   catch (err) { status.errorStatus(res, err) }
 };
 
+// Tìm thông tin khách hàng theo id
+const getCustomerByEmailOrPhone = async (req, res) => {
+  const { userInfo } = req.body
+  try {
+    if (!userInfo.fullName) {
+      status.badRequestStatus(res, "Tên người dùng không được để trống");
+    }
+    if (!userInfo.phone || !/(84|0[3|5|7|8|9])+([0-9]{8})\b/g.test(userInfo.phone)) {
+      status.badRequestStatus(
+        res,
+        "Số điện thoại không được để trống và phải đúng định dạng"
+      );
+    }
+    if (!userInfo.email || !/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(userInfo.email)) {
+      status.badRequestStatus(
+        res,
+        "Email không được để trống và phải đúng định dạng"
+      );
+    }
+    const isExistAccount = await customerModel.findOne({ email: userInfo.email })
+    if (isExistAccount) {
+      // Check password => true/false
+      const isCorrectPassword = bcrypt.compareSync(
+        userInfo.password,
+        isExistAccount.password
+      );
+      if (!isCorrectPassword) {
+        return res.status(401).json({
+          message: "Mật khẩu không đúng",
+        });
+      } else {
+        status.successStatus(res, isExistAccount, "Get customer by email successfully")
+      }
+    } else {
+      status.notFoundStatus(res, 'Không tìm thấy tài khoản với email đã nhập')
+    }
+  } catch (error) {
+    status.errorStatus(res, error)
+  }
+}
+
 module.exports = {
   getAllCustomers,
   getCustomerById,
   updateCustomerById,
   deleteCustomerById,
   getAllAdmins,
-  getAllCustomersDeleted
+  getAllCustomersDeleted,
+  getCustomerByEmailOrPhone
 };

@@ -27,9 +27,10 @@ const badRequestStatus = (res, message) => {
     })
 }
 
-const notFoundStatus = (res, status) => {
+const notFoundStatus = (res, message) => {
     return res.status(404).json({
-        status: status
+        status: 'Not found',
+        message: message
     })
 }
 

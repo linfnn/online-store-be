@@ -102,10 +102,10 @@ const logIn = async (req, res) => {
   try {
     // Tìm trong userModel bằng email
     const isExistUser = await customerModel.findOne({
-      fullName: req.body.fullName,
+      email: req.body.email,
     });
     if (!isExistUser) {
-      status.notFoundStatus(res, "fullName not found");
+      status.notFoundStatus(res, "Email chưa được đăng ký");
     }
 
     // Check password => true/false
@@ -115,7 +115,7 @@ const logIn = async (req, res) => {
     );
     if (!isCorrectPassword) {
       return res.status(401).json({
-        message: "Invalid password",
+        message: "Mật khẩu không đúng",
       });
     }
     // tạo token
