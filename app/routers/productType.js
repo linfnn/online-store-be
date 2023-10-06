@@ -1,6 +1,7 @@
 const express = require("express");
 
 const productTypeController = require("../controllers/productType");
+const { verifyToken, checkUser } = require("../middleware/auth.middleware");
 
 const productTypeRouter = express.Router();
 
