@@ -16,7 +16,7 @@ orderRouter.get('/orders/deleted', [verifyToken, checkUser], orderController.get
 orderRouter.get('/orders/admin', [verifyToken, checkUser], orderController.getAllOrdersForAdmin)
 orderRouter.get('/orders/:orderId', orderController.getOrderById)
 orderRouter.post('/orders', orderController.createOrder)
-orderRouter.put('/orders/:orderId', orderController.updateOrderById)
+orderRouter.put('/orders/:orderId', [verifyToken, checkUser], orderController.updateOrderById)
 orderRouter.delete('/orders/:orderId', [verifyToken, checkUser], orderController.deleteOrderById)
 
 module.exports = { orderRouter }

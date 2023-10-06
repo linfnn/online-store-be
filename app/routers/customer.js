@@ -13,9 +13,9 @@ customerRouter.use((req, res, next) => {
 });
 
 // Lấy danh sách customer/admin tồn tại/đã xóa mềm
-customerRouter.get('/customers', customerController.getAllCustomers)
-customerRouter.get('/admins', customerController.getAllAdmins)
-customerRouter.get('/customers/deleted', customerController.getAllCustomersDeleted)
+customerRouter.get('/customers', [verifyToken, checkUser], customerController.getAllCustomers)
+customerRouter.get('/admins', [verifyToken, checkUser], customerController.getAllAdmins)
+customerRouter.get('/customers/deleted', [verifyToken, checkUser], customerController.getAllCustomersDeleted)
 
 // Lấy thông tin 1 customer bằng id/ bodyJson(email)
 customerRouter.get('/customers/info', customerController.getCustomerByEmailOrPhone)
@@ -29,6 +29,6 @@ customerRouter.post("/admins/login", adminLogIn);
 
 // Sửa, xóa thông tin customer/admin
 customerRouter.put('/customers/:customerId', customerController.updateCustomerById)
-customerRouter.delete('/customers/:customerId',  [verifyToken, checkUser], customerController.deleteCustomerById)
+customerRouter.delete('/customers/:customerId', [verifyToken, checkUser], customerController.deleteCustomerById)
 
 module.exports = { customerRouter }
