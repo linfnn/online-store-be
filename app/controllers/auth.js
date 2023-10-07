@@ -92,7 +92,7 @@ const createAdmin = async (req, res) => {
         userRole._id
       ]
     });
-    status.successStatus(res, createdAdmin, "Đăng nhập thành công");
+    status.successStatus(res, createdAdmin, "Đăng ký thành công");
 
   } catch (error) {
     status.errorStatus(res, error);
