@@ -185,7 +185,7 @@ const adminLogIn = async (req, res) => {
         refreshToken: refreshToken,
         account: isExistUser,
       },
-      "LogIn Successfully"
+      'Đăng nhập thành công'
     );
   } catch (error) {
     status.errorStatus(res, error);
