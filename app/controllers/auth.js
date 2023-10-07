@@ -15,22 +15,22 @@ const createCustomer = async (req, res) => {
   try {
     // B2: validate dữ liệu
     if (!req.body.fullName) {
-      status.badRequestStatus(res, "fullName is required");
+      status.badRequestStatus(res, "Họ tên không được để trống");
     }
     if (!req.body.phone || !/(84|0[3|5|7|8|9])+([0-9]{8})\b/g.test(req.body.phone)) {
       status.badRequestStatus(
         res,
-        "phone is required & must be corrected format"
+        "Số điện thoại không được để trống và cần đúng định dạng"
       );
     }
     if (!req.body.email || !/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(req.body.email)) {
       status.badRequestStatus(
         res,
-        "email is required & must be corrected format"
+        "Email không được để trống và cần đúng định dạng"
       );
     }
     if (!req.body.password && req.body.password.length <= 8) {
-      status.badRequestStatus(res, 'Password is required & must be longer than 8 characters')
+      status.badRequestStatus(res, "Mật khẩu không được để trống và phải đúng định dạng")
     }
 
     const userRole = await roleModel.findOne({
@@ -50,7 +50,7 @@ const createCustomer = async (req, res) => {
         userRole._id
       ]
     });
-    status.successStatus(res, createdUser, "SignUp Successfully");
+    status.successStatus(res, createdUser, "Đăng ký thành công");
   } catch (error) {
     status.errorStatus(res, error);
   }
@@ -58,24 +58,26 @@ const createCustomer = async (req, res) => {
 
 const createAdmin = async (req, res) => {
   try {
+    // B2: validate dữ liệu
     if (!req.body.fullName) {
-      status.badRequestStatus(res, "fullName is required");
+      status.badRequestStatus(res, "Họ tên không được để trống");
     }
     if (!req.body.phone || !/(84|0[3|5|7|8|9])+([0-9]{8})\b/g.test(req.body.phone)) {
       status.badRequestStatus(
         res,
-        "phone is required & must be corrected format"
+        "Số điện thoại không được để trống và cần đúng định dạng"
       );
     }
     if (!req.body.email || !/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(req.body.email)) {
       status.badRequestStatus(
         res,
-        "email is required & must be corrected format"
+        "Email không được để trống và cần đúng định dạng"
       );
     }
     if (!req.body.password && req.body.password.length <= 8) {
-      status.badRequestStatus(res, 'Password is required & must be longer than 8 characters')
+      status.badRequestStatus(res, "Mật khẩu không được để trống và phải đúng định dạng")
     }
+
 
     const userRole = await roleModel.findOne({
       name: "admin"
@@ -90,7 +92,7 @@ const createAdmin = async (req, res) => {
         userRole._id
       ]
     });
-    status.successStatus(res, createdAdmin, "SignUp Successfully");
+    status.successStatus(res, createdAdmin, "Đăng nhập thành công");
 
   } catch (error) {
     status.errorStatus(res, error);
@@ -135,7 +137,7 @@ const logIn = async (req, res) => {
         refreshToken: refreshToken,
         account: isExistUser,
       },
-      "LogIn Successfully"
+      "Đăng nhập thành công"
     );
   } catch (error) {
     status.errorStatus(res, error);
