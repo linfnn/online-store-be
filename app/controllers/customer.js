@@ -179,7 +179,7 @@ const deleteCustomerById = async (req, res) => {
 };
 
 // Tìm thông tin khách hàng theo id
-const getCustomerByEmailOrPhone = async (req, res) => {
+const getCustomerByEmail = async (req, res) => {
   const { userInfo } = req.body
   try {
     if (!userInfo.fullName) {
@@ -198,6 +198,7 @@ const getCustomerByEmailOrPhone = async (req, res) => {
       );
     }
     const isExistAccount = await customerModel.findOne({ email: userInfo.email })
+
     if (isExistAccount) {
       // Check password => true/false
       const isCorrectPassword = bcrypt.compareSync(
@@ -209,10 +210,33 @@ const getCustomerByEmailOrPhone = async (req, res) => {
           message: "Mật khẩu không đúng",
         });
       } else {
-        status.successStatus(res, isExistAccount, "Get customer by email successfully")
+        // status.successStatus(res, isExistAccount, "Get customer by email successfully")
+        const updatedAccount = await customerModel.findByIdAndUpdate(isExistAccount._id, userInfo)
+        if (updatedAccount) {
+          status.successStatus(res, updatedAccount, 'Update account by email successfully')
+        } else {
+          status.notFoundStatus(res, status.notFoundStatus)
+        }
       }
     } else {
-      status.notFoundStatus(res, 'Không tìm thấy tài khoản với email đã nhập')
+      // status.notFoundStatus(res, 'Không tìm thấy tài khoản với email đã nhập')
+      const createAccount = await customerModel.create({
+        _id: new mongoose.Types.ObjectId(),
+        fullName: userInfo.fullName,
+        email: userInfo.email,
+        phone: userInfo.phone,
+        password: bcrypt.hashSync(userInfo.password, 8),
+        roles: [
+          "650b25345d5d6d2c1243485e" //user
+        ]
+      });
+      const createdAccount = await customerModel.create(createAccount)
+      if (createdAccount) {
+        status.successCreateStatus(res, createdAccount, 'Create account successfully')
+      } else {
+        status.notFoundStatus(res, notFoundCustomer)
+      }
+
     }
   } catch (error) {
     status.errorStatus(res, error)
@@ -226,5 +250,5 @@ module.exports = {
   deleteCustomerById,
   getAllAdmins,
   getAllCustomersDeleted,
-  getCustomerByEmailOrPhone
+  getCustomerByEmail
 };

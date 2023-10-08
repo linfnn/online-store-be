@@ -18,7 +18,7 @@ customerRouter.get('/admins', [verifyToken, checkUser], customerController.getAl
 customerRouter.get('/customers/deleted', [verifyToken, checkUser], customerController.getAllCustomersDeleted)
 
 // Lấy thông tin 1 customer bằng id/ bodyJson(email)
-customerRouter.get('/customers/info', verifyToken, customerController.getCustomerByEmailOrPhone)
+customerRouter.use('/customers/info', verifyToken, customerController.getCustomerByEmail)
 customerRouter.get('/customers/:customerId', verifyToken, customerController.getCustomerById)
 
 // Đăng nhập, đăng ký, tạo tài khoản user/admin
