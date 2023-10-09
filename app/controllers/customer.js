@@ -205,13 +205,25 @@ const updateOrCreateCustomerByEmail = async (req, res) => {
         userInfo.password,
         isExistAccount.password
       );
+      console.log(isExistAccount.password);
       if (!isCorrectPassword) {
         return res.status(401).json({
           message: "Mật khẩu không đúng",
         });
       } else {
-        // status.successStatus(res, isExistAccount, "Get customer by email successfully")
-        const updatedAccount = await customerModel.findByIdAndUpdate(isExistAccount._id, userInfo)
+        const updatedUserInfo = {
+          fullName: userInfo.fullName,
+          email: userInfo.email,
+          phone: userInfo.phone,
+          password: bcrypt.hashSync(userInfo.password, 8),
+          country: userInfo.country,
+          city: userInfo.city,
+          address: userInfo.address,
+          roles: [
+            "650b25345d5d6d2c1243485e" //user
+          ]
+        }
+        const updatedAccount = await customerModel.findByIdAndUpdate(isExistAccount._id, updatedUserInfo)
         if (updatedAccount) {
           status.successStatus(res, updatedAccount, 'Update account by email successfully')
         } else {
@@ -226,6 +238,9 @@ const updateOrCreateCustomerByEmail = async (req, res) => {
         email: userInfo.email,
         phone: userInfo.phone,
         password: bcrypt.hashSync(userInfo.password, 8),
+        country: userInfo.country,
+        city: userInfo.city,
+        address: userInfo.address,
         roles: [
           "650b25345d5d6d2c1243485e" //user
         ]
