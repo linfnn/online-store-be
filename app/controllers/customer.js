@@ -179,7 +179,7 @@ const deleteCustomerById = async (req, res) => {
 };
 
 // Tìm thông tin khách hàng theo id
-const getCustomerByEmail = async (req, res) => {
+const updateOrCreateCustomerByEmail = async (req, res) => {
   const { userInfo } = req.body
   try {
     if (!userInfo.fullName) {
@@ -250,5 +250,5 @@ module.exports = {
   deleteCustomerById,
   getAllAdmins,
   getAllCustomersDeleted,
-  getCustomerByEmail
+  updateOrCreateCustomerByEmail
 };
