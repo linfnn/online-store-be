@@ -130,7 +130,7 @@ const updateOrderById = async (req, res) => {
             const vUpdateOrder = {
                 shippedDate,
                 note,
-                statusAPI,
+                status,
                 isDeleted
             }
             const updatedOrder = await orderModel.findByIdAndUpdate(orderId, vUpdateOrder)
