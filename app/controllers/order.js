@@ -200,6 +200,7 @@ const deleteOrderById = async (req, res) => {
 // Lấy danh sách order có cả thông tin người đặt cho trang admin
 const getAllOrdersForAdmin = async (req, res) => {
     try {
+        let { _start, _limit } = req.query
         const customerList = await customerModel.find().populate('orders')
         const filterUserHasOrder = customerList.filter(user => user.orders.length > 0)
         const orderList = filterUserHasOrder.map(data => {
@@ -217,12 +218,36 @@ const getAllOrdersForAdmin = async (req, res) => {
                 }
             })
         }).flat()
-        statusAPI.successStatus(res, orderList, `Get all orders for admin successfully`)
+        const condition = getConditionOrders(_start, _limit, orderList)
+        const result = orderList.slice((condition._start - 1) * (condition._limit), (condition._start) * (condition._limit))
+        if (result && result.length > 0) {
+            statusAPI.successStatus(res, result, `Get all orders for admin from ${(condition._start - 1) * (condition._limit)} to ${(condition._start) * (condition._limit)} successfully`)
+        }
+        else {
+            statusAPI.notFoundStatus(res, `${notFoundOrder} from ${(condition._start - 1) * (condition._limit)} to ${(condition._start) * (condition._limit)}`)
+        }
     } catch (error) {
         statusAPI.errorStatus(res, error)
     }
 }
+// Hàm hỗ trợ thu thập điều kiện lọc danh sách sản phẩm
+const getConditionOrders = (_start, _limit, orderList) => {
+    if (!_start) {
+        _start = 1
+    }
+    if (!_limit) {
+        _limit = orderList.length
+    }
 
+    if (_start || _limit) {
+        parseInt(_start)
+        parseInt(_limit)
+    }
+    return {
+        _start,
+        _limit
+    }
+}
 
 module.exports = {
     getAllOrders,
