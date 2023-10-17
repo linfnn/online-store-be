@@ -93,7 +93,7 @@ const createOrderDetail = async (req, res) => {
             status: 'Create orderDetail successfully',
             order: updatedOrderDetail,
             data: createdOrderDetail,
-            updatedProduct: updatedProduct
+            updatedProduct
         })
     }
     catch (error) {
