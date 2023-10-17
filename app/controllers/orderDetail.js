@@ -83,16 +83,17 @@ const createOrderDetail = async (req, res) => {
             let productId = vNewOrderDetail[i].product
             let productFound = await productModel.findById(productId)
             let amountProduct = productFound.amount
-            if (amountProduct < quantity) {
+            if (amountProduct < vNewOrderDetail[i].quantity) {
                 return status.badRequestStatus(res, `Sản phẩm ${productFound.name} không đủ số lượng để đặt hàng.`)
             } else {
-                 await productModel.findByIdAndUpdate(productId, { amount: amountProduct - quantity })
+                var updatedProduct = await productModel.findByIdAndUpdate(productId, { amount: amountProduct - vNewOrderDetail[i].quantity })
             }
         }
         return res.status(201).json({
             status: 'Create orderDetail successfully',
             order: updatedOrderDetail,
-            data: createdOrderDetail
+            data: createdOrderDetail,
+            updatedProduct: updatedProduct
         })
     }
     catch (error) {
