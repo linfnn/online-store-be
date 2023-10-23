@@ -19,13 +19,13 @@ const getAllOrdersDeleted = async (req, res) => {
 
 // Hàm hỗ trợ lấy danh sách đơn hàng (tồn tại hoặc đã xóa)
 const getAllFunc = async (req, res, isDeleted, message1, message2) => {
-    const customerId = req.query.customerId
+    const { customerId, _start, _limit } = req.query
     // B2: validate dữ liệu
-    if (customerId !== undefined && !mongoose.Types.ObjectId.isValid(customerId)) {
-        statusAPI.badRequestStatus('CustomerId is invalid')
-    }
     // B3: thực thi model
     try {
+        if ((customerId !== undefined || customerId !== '') && !mongoose.Types.ObjectId.isValid(customerId)) {
+            statusAPI.badRequestStatus('CustomerId is invalid')
+        }
         if (customerId === undefined) {
             const orderList = await orderModel.find().populate('orderDetails')
             const isExistOrders = orderList.filter(order => order.isDeleted === isDeleted)
@@ -37,8 +37,24 @@ const getAllFunc = async (req, res, isDeleted, message1, message2) => {
         } else {
             const customerInfo = await customerModel.findById(customerId).populate('orders')
             const isExistOrders = customerInfo.orders.filter(customer => customer.isDeleted === isDeleted)
-            if (isExistOrders && isExistOrders.length > 0) {
-                statusAPI.successStatus(res, isExistOrders, message2)
+            var start = 0
+            var limit = 0
+            if (!_start) {
+                start = 1
+            }
+            if (!_limit) {
+                limit = isExistOrders.length
+            }
+            if (_start || _limit) {
+                start = parseInt(_start)
+                limit = parseInt(_limit)
+            }
+
+            console.log(start, limit);
+            const orderSlice = isExistOrders.slice((start - 1) * limit, start * limit)
+            console.log(orderSlice);
+            if (orderSlice && orderSlice.length > 0) {
+                statusAPI.successStatus(res, orderSlice, message2)
             } else {
                 statusAPI.notFoundStatus(res, notFoundOrder)
             }
@@ -48,6 +64,13 @@ const getAllFunc = async (req, res, isDeleted, message1, message2) => {
         statusAPI.errorStatus(res, error)
     }
 }
+
+// Hàm hỗ trợ lấy điều kiện phân trang của đơn hàng theo ustomer id
+// const getConditionOrderByCustomerId = (_start, _limit) => {
+//     if (!_start) {
+
+//     }
+// }
 
 // Lấy thông tin đơn hàng theo id
 const getOrderById = async (req, res) => {
