@@ -52,6 +52,7 @@ const getOrdersByCustomerId = async (req, res, isDeleted) => {
                     shippedDate: order.shippedDate,
                     cost: order.cost,
                     note: order.note,
+                    status: order.status,
                     orderDetails: detailList[index].orderDetails
                 }
             })
