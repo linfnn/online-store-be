@@ -17,6 +17,55 @@ const getAllOrdersDeleted = async (req, res) => {
     return await getAllFunc(req, res, true, 'Get all deleted orders successfully', 'Get all deleted orders of customer id successfully')
 }
 
+// Lấy danh sách đơn hàng theo customer id
+const getOrdersByCustomerId = async (req, res, isDeleted) => {
+    try {
+        const { customerId, _start, _limit } = req.query
+        if (customerId !== undefined && !mongoose.Types.ObjectId.isValid(customerId)) {
+            statusAPI.badRequestStatus('CustomerId is invalid')
+        }
+        const customerInfo = await customerModel.findById(customerId).populate('orders')
+        const isExistOrders = customerInfo.orders.filter(customer => customer.isDeleted === isDeleted)
+        var start = 0
+        var limit = 0
+        if (!_start) {
+            start = 1
+        }
+        if (!_limit) {
+            limit = isExistOrders.length
+        }
+        if (_start || _limit) {
+            start = parseInt(_start)
+            limit = parseInt(_limit)
+        }
+        const detailList = []
+        const orderSlice = isExistOrders.slice((start - 1) * limit, start * limit)
+        if (orderSlice && orderSlice.length > 0) {
+            for (let i = 0; i < orderSlice.length; i++) {
+                const detail = await orderModel.findById(orderSlice[i]._id).populate('orderDetails')
+                detailList.push(detail)
+            }
+            const result = orderSlice.map((order, index) => {
+                return {
+                    _id: order._id,
+                    orderDate: order.orderDate,
+                    shippedDate: order.shippedDate,
+                    cost: order.cost,
+                    note: order.note,
+                    orderDetails: detailList[index].orderDetails
+                }
+            })
+            statusAPI.successStatus(res, result, 'Get all orders by customer id successfully')
+        } else {
+            statusAPI.notFoundStatus(res, notFoundOrder)
+        }
+    } catch (error) {
+        statusAPI.errorStatus(res, error)
+    }
+
+}
+
+
 // Hàm hỗ trợ lấy danh sách đơn hàng (tồn tại hoặc đã xóa)
 const getAllFunc = async (req, res, isDeleted, message1, message2) => {
     const { customerId, _start, _limit } = req.query
@@ -35,29 +84,7 @@ const getAllFunc = async (req, res, isDeleted, message1, message2) => {
                 statusAPI.notFoundStatus(res, notFoundOrder)
             }
         } else {
-            const customerInfo = await customerModel.findById(customerId).populate('orders')
-            const isExistOrders = customerInfo.orders.filter(customer => customer.isDeleted === isDeleted)
-            var start = 0
-            var limit = 0
-            if (!_start) {
-                start = 1
-            }
-            if (!_limit) {
-                limit = isExistOrders.length
-            }
-            if (_start || _limit) {
-                start = parseInt(_start)
-                limit = parseInt(_limit)
-            }
-
-            console.log(start, limit);
-            const orderSlice = isExistOrders.slice((start - 1) * limit, start * limit)
-            console.log(orderSlice);
-            if (orderSlice && orderSlice.length > 0) {
-                statusAPI.successStatus(res, orderSlice, message2)
-            } else {
-                statusAPI.notFoundStatus(res, notFoundOrder)
-            }
+            await getOrdersByCustomerId(req, res, isDeleted)
         }
     }
     catch (error) {
@@ -65,12 +92,8 @@ const getAllFunc = async (req, res, isDeleted, message1, message2) => {
     }
 }
 
-// Hàm hỗ trợ lấy điều kiện phân trang của đơn hàng theo ustomer id
-// const getConditionOrderByCustomerId = (_start, _limit) => {
-//     if (!_start) {
 
-//     }
-// }
+
 
 // Lấy thông tin đơn hàng theo id
 const getOrderById = async (req, res) => {
