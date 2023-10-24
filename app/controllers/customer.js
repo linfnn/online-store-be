@@ -113,8 +113,9 @@ const updateCustomerById = async (req, res) => {
       };
       // B3: thực thi model
       const updatedCustomer = await customerModel.findByIdAndUpdate(customerId, vUpdateCustomer)
-      if (updatedCustomer) {
-        status.successStatus(res, updatedCustomer, "Update customer by id successfully");
+      const result = await customerModel.findById(customerId)
+      if (result) {
+        status.successStatus(res, result, "Update customer by id successfully");
       } else {
         status.notFoundStatus(res, notFoundCustomer);
       }
