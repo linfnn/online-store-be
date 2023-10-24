@@ -35,7 +35,6 @@ const verifyToken = async (req, res, next) => {
       });
     } else {
       const user = await customerModel.findById(verified.id).populate("roles");
-      console.log(user);
       req.user = user;
       next();
     }

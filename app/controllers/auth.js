@@ -144,6 +144,36 @@ const logIn = async (req, res) => {
   }
 };
 
+// API sửa password
+const changePass = async (req, res) => {
+  try {
+    const customerId = req.params.customerId
+    const { oldPass, newPass } = req.body
+    // Tìm trong userModel bằng email
+    const isExistUser = await customerModel.findById(customerId)
+    // Check password => true/false
+    const isCorrectPassword = bcrypt.compareSync(
+      oldPass,
+      isExistUser.password
+    );
+    if (!isCorrectPassword) {
+      return res.status(401).json({
+        message: "Mật khẩu không đúng",
+      });
+    } else {
+      const changedPass = await customerModel.findByIdAndUpdate(customerId, { password: bcrypt.hashSync(newPass, 8) })
+      if (changedPass) {
+        status.successStatus(res, changedPass, 'Cập nhật mật khẩu thành công')
+      } else {
+        status.notFoundStatus(res, 'Cập nhật mật khẩu không thành công')
+      }
+    }
+
+  } catch (error) {
+    status.errorStatus(res, error)
+  }
+}
+
 // Api đăng nhập dành cho admin
 const adminLogIn = async (req, res) => {
   try {
@@ -236,4 +266,5 @@ module.exports = {
   logIn,
   adminLogIn,
   refreshToken,
+  changePass
 };
