@@ -25,13 +25,17 @@ const orderSchema = new Schema({
         type: Number,
         default: 0
     },
-    isDeleted: {
-      type: Boolean,
-      default: false
+    total: {
+        type: Number,
+        default: 0
     },
-    status:{
-        type:String,
-        default:'Đã đặt'
+    isDeleted: {
+        type: Boolean,
+        default: false
+    },
+    status: {
+        type: String,
+        default: 'Đã đặt'
     }
 });
 //B4: export Schema ra model

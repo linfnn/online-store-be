@@ -125,6 +125,7 @@ const createOrder = async (req, res) => {
         orderDate,
         shippedDate,
         note,
+        total,
         cost
     } = req.body
     // B2: validate dữ liệu
@@ -134,6 +135,7 @@ const createOrder = async (req, res) => {
         orderDate,
         shippedDate,
         note,
+        total,
         cost
     }
     try {
