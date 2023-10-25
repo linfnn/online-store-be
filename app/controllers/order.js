@@ -251,11 +251,23 @@ const getAllOrdersForAdmin = async (req, res) => {
     try {
         let { _start, _limit } = req.query
         const customerList = await customerModel.find().populate('orders')
+        const orderListFound = await orderModel.find().populate('orderDetails')
+        const orderDetailList = orderListFound.map(order => order.orderDetails)
         const filterUserHasOrder = customerList.filter(user => user.orders.length > 0)
         const orderList = filterUserHasOrder.map(data => {
             return data.orders.map(order => {
                 return {
-                    order,
+                    order: {
+                        _id: order._id,
+                        orderDate: order.orderDate,
+                        shippedDate: order.shippedDate,
+                        note: order.note,
+                        cost: order.cost,
+                        total: order.total,
+                        isDeleted: order.isDeleted,
+                        status: order.status,
+                        orderDetails: order.orderDetails.map(detail => orderDetailList.filter(obj => obj._id === detail)[0]),
+                    },
                     userInfo: {
                         fullName: data.fullName,
                         email: data.email,
@@ -270,7 +282,7 @@ const getAllOrdersForAdmin = async (req, res) => {
         const condition = getConditionOrders(_start, _limit, orderList)
         const result = orderList.slice((condition._start - 1) * (condition._limit), (condition._start) * (condition._limit))
         if (result && result.length > 0) {
-            statusAPI.successStatus(res, result, `Get all orders for admin from ${(condition._start - 1) * (condition._limit)} to ${(condition._start) * (condition._limit)} successfully`)
+            statusAPI.successStatus(res, orderList, `Get all orders for admin from ${(condition._start - 1) * (condition._limit)} to ${(condition._start) * (condition._limit)} successfully`)
         }
         else {
             statusAPI.notFoundStatus(res, `${notFoundOrder} from ${(condition._start - 1) * (condition._limit)} to ${(condition._start) * (condition._limit)}`)
