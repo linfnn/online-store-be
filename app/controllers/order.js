@@ -162,6 +162,7 @@ const updateOrderById = async (req, res) => {
         shippedDate,
         note,
         status,
+        total,
         isDeleted
     } = req.body
     // B3: thực thi model
@@ -180,6 +181,7 @@ const updateOrderById = async (req, res) => {
                 shippedDate,
                 note,
                 status,
+                total,
                 isDeleted
             }
             const updatedOrder = await orderModel.findByIdAndUpdate(orderId, vUpdateOrder)
@@ -251,8 +253,6 @@ const getAllOrdersForAdmin = async (req, res) => {
     try {
         let { _start, _limit } = req.query
         const customerList = await customerModel.find().populate('orders')
-        const orderListFound = await orderModel.find().populate('orderDetails')
-        const orderDetailList = orderListFound.map(order => order.orderDetails)
         const filterUserHasOrder = customerList.filter(user => user.orders.length > 0)
         const orderList = filterUserHasOrder.map(data => {
             return data.orders.map(order => {
@@ -266,9 +266,10 @@ const getAllOrdersForAdmin = async (req, res) => {
                         total: order.total,
                         isDeleted: order.isDeleted,
                         status: order.status,
-                        orderDetails: order.orderDetails.map(detail => orderDetailList.filter(obj => obj._id === detail)[0]),
+                        orderDetails: order.orderDetails,
                     },
                     userInfo: {
+                        _id: data._id,
                         fullName: data.fullName,
                         email: data.email,
                         address: data.address,
